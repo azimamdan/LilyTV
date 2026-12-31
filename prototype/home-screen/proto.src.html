@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PROTOTYPE LilyTV home screen</title>
+<!-- PROTOTYPE, throwaway. Question: which home screen layout (ticket 14)? Four variants, one page. #v=A..D -->
+<style>
+@font-face{font-family:Atk;src:url(data:font/woff2;base64,@@ATK@@) format("woff2");font-weight:200 800}
+:root{--bg:#000;--fg:#fff;--dim:#b8b8b8;--tile:#1e1e1e;--line:#4a4a4a;--red:#ff3b30}
+body{margin:0;font-family:Atk,system-ui,sans-serif;color:var(--foreground,#111)}
+#wrap{position:relative;width:100%;overflow:hidden;background:#000}
+#tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--fg);overflow:hidden;font:400 32px/40px Atk,Roboto,sans-serif}
+#tv *{box-sizing:border-box}
+#tv .abs,#tv .i{position:absolute}
+#tv .mv{position:absolute;left:0;top:0;transition:transform .16s cubic-bezier(.2,0,0,1)}
+#tv h2{margin:0;position:absolute;font:600 40px/48px Atk;white-space:nowrap}
+#tv .date{color:var(--dim);font-size:40px;line-height:48px;white-space:nowrap}
+#tv .i{cursor:pointer}
+.box{position:absolute;inset:0;background:var(--tile);display:flex;align-items:center;justify-content:center;transition:transform .12s,background-color .12s,color .12s}
+.box svg{width:44%;height:44%;fill:currentColor;display:block}
+.lb{position:absolute;white-space:nowrap;color:var(--dim)}
+.lb.c{left:-40px;right:-40px;text-align:center}
+.lb i,.cap i{display:none;width:16px;height:16px;border-radius:50%;background:var(--red);margin-right:12px;vertical-align:4px}
+.f .lb i,.f .cap i{display:inline-block}
+.f .lb,.f .cap b{color:#fff}
+.round .box{border-radius:50%}.sq .box{border-radius:36px}
+.f>.box{background:#fff;color:#000;transform:scale(1.08)}
+.in{flex-direction:column;gap:14px;font-size:32px}
+.in .lb{position:static;color:inherit!important}
+.side .box{justify-content:flex-start;padding:0 32px;gap:28px;border-radius:24px;font-size:36px}
+.side .box svg{width:52px;height:52px;flex:none}.side .lb{position:static;color:inherit!important}
+.side.f>.box{transform:scale(1.03)}.bare .box{background:none}.bare.f>.box{background:#fff;transform:none}
+.im{position:absolute;left:0;top:0;width:100%;background:var(--tile);overflow:hidden;transition:transform .12s}
+.im img{width:100%;height:100%;display:block;object-fit:cover;filter:grayscale(1) brightness(.82);transition:filter .12s}
+.f .im img,.colour .im img{filter:none}
+.im .t{position:absolute;inset:0;padding:28px;display:flex;align-items:center;font-size:40px;line-height:48px;font-weight:600}
+.im .p{position:absolute;left:0;right:0;bottom:0;height:10px;background:#6a6a6a;border-top:6px solid #000;box-sizing:content-box!important}
+.im .p u{position:absolute;left:0;top:0;bottom:0;background:#fff;z-index:1}
+.im{border-radius:12px}
+.f .im{outline:6px solid #fff;outline-offset:6px;transform:scale(1.03)}
+.cap{position:absolute;left:0;right:0;color:var(--dim)}
+.cap b{display:block;font:600 36px/44px Atk;color:#dcdcdc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap span{display:block;font-size:32px;line-height:40px}
+.src{position:absolute;left:96px;font-size:40px;line-height:60px;color:var(--dim);white-space:nowrap}
+.src.on{color:#fff;font-weight:700}.src.on:before{content:"";position:absolute;left:-34px;top:22px;width:16px;height:16px;background:#fff}
+#tv h2 u{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6a6a6a;margin-left:12px;vertical-align:4px}#tv h2 u:first-of-type{margin-left:24px}#tv h2 u.on{background:#fff}
+[data-one]{transition:opacity .16s,transform .16s cubic-bezier(.2,0,0,1),visibility 0s}[data-one].up,[data-one].down{opacity:0;visibility:hidden;transition:opacity .1s,transform .16s,visibility 0s .1s}[data-one].up{transform:translateY(-48px)}[data-one].down{transform:translateY(48px)}
+#tv .hi{font-size:40px;line-height:48px;font-weight:500;white-space:nowrap}.sm .end .lb.c{left:auto;right:0}.sm .mv2>.box{outline-style:dashed!important}
+#tv .sm .date{font-size:28px;line-height:36px}#tv .sm h2{font-size:28px;line-height:36px;font-weight:500}
+.sm .lb{font-size:26px;line-height:32px;display:none}.sm .f .lb{display:block}.sm .mini .box{border-radius:50%}
+.sm .lb i,.sm .cap i{width:12px;height:12px;margin-right:10px;vertical-align:3px}
+.sm .lb.c{left:-120px;right:-120px}
+.ph .box{overflow:hidden;border:2px solid #4a4a4a}.ph .box img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.85)}
+.ph .box img[alt=""][src*="webp"],[data-n=Stremio] .box img{scale:1.34}.ph.f .box{background:var(--tile);border-color:#000;outline:5px solid #fff;transform:scale(1.1)}.ph.f .box img,.colour .ph .box img{filter:none}
+.sm .cap b{font-size:26px;line-height:32px;font-weight:500;color:var(--dim)}.sm .cap span{font-size:24px;line-height:30px}.sm .f .cap b{color:#fff}
+.sm .im .t{font-size:28px;line-height:34px;padding:20px;font-weight:500}.sm .im .p{height:5px;border-top-width:4px}.sm .im{border-radius:10px}.sm .f .im{outline-width:5px;outline-offset:4px}
+.sm .wd{border:2px dashed #5a5a5a;border-radius:32px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:26px}
+#ov{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none}
+#ov .m{position:absolute;width:400px;background:#000;border:2px solid #fff;border-radius:20px;padding:10px}
+#ov .m div{height:60px;line-height:60px;padding:0 24px;font-size:28px;border-radius:12px;white-space:nowrap}#safe .b{height:84px;line-height:84px;padding:0 32px;font-size:36px;border-radius:14px;white-space:nowrap}
+#ov .m div.f,#safe .b.f{background:#fff;color:#000;font-weight:600}
+#ov .m i{display:none;width:16px;height:16px;border-radius:50%;background:var(--red);margin-right:16px;vertical-align:5px}#ov .f i{display:inline-block}
+#safe{position:absolute;inset:0;background:#000;display:none;font-family:Roboto,"Liberation Sans",Arial,sans-serif;padding:150px 0 0 240px}
+#safe h1{font:500 64px/76px Roboto,"Liberation Sans",Arial,sans-serif;margin:0 0 20px}#safe p{margin:0 0 56px;font-size:36px;line-height:50px;color:#ccc;max-width:1100px}
+#safe .b{width:900px;border:2px solid #777;border-radius:0;margin-bottom:20px}#safe .b.f{border-color:#fff}
+#ctl{padding:14px 0;font-size:15px;line-height:22px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+#ctl fieldset{border:0;padding:0;margin:0;display:flex;gap:4px;align-items:center}#ctl legend{float:left;margin-right:8px}
+#ctl button{font:inherit;min-width:44px;min-height:44px;padding:0 12px;background:var(--card,#fff);color:inherit;border:1px solid var(--border,#888);border-radius:6px;cursor:pointer}
+#ctl button[aria-pressed=true]{background:var(--foreground,#111);color:var(--background,#fff)}
+#ctl input{font:inherit;min-height:42px;padding:0 10px;width:190px;background:var(--card,#fff);color:inherit;border:1px solid var(--border,#888);border-radius:6px}
+#ctl button:focus-visible,#wrap:focus-visible{outline:3px solid var(--ring,#36f);outline-offset:2px}
+#say{flex-basis:100%;min-height:22px}
+@media (prefers-reduced-motion:reduce){#tv *{transition:none!important}}
+</style></head><body>
+<main><div id="wrap" tabindex="0" aria-label="TV screen. Arrow keys move the focus."><div id="tv"><div id="home"></div><div id="ov"></div><div id="safe"></div></div></div>
+<div id="ctl"></div></main>
+<script>
+const STILLS=@@STILLS@@;
+const T=[["Lanterns of Brack Hill","Season 2, episode 4",.62],["The Tin Orchard","Season 1, episode 7",.18],["Nine Slow Winters","Film",.41],["Low Tide at Orrin","Season 1, episode 2",0],["Paper Moons of Vell","Season 3, episode 1",.05],["The Salt Ferry","Film",.77],["Midnight Pantry","Season 1, episode 11",0],["Glassback Mountain","Film",.33],["A Quiet Signal","Season 4, episode 6",.9],["The Cartographer's Dog","Season 1, episode 3",.5]].map((a,i)=>({t:a[0],e:a[1],p:a[2],img:STILLS[i]}));
+const NOIMG=1; // the second tile shows the state without an image
+const P=(d,b=48)=>`<svg viewBox="0 0 ${b} ${b}" aria-hidden="true">${d}</svg>`;
+const dots=s=>P(s.map((r,y)=>[...r].map((c,x)=>c=='#'?`<circle cx="${7+x*(34/(r.length-1))}" cy="${7+y*(34/(s.length-1))}" r="${r.length==3?5:3}"/>`:'').join('')).join(''));
+const IC={
+ Films:P('<path d="M4 10h40v28H4zM10 14v5h5v-5zm0 8v5h5v-5zm0 8v5h5v-5zM33 14v5h5v-5zm0 8v5h5v-5zm0 8v5h5v-5z" fill-rule="evenodd"/>'),
+ Series:P('<path d="M4 8h40v26H4zM14 38h20v4H14z"/>'),
+ Music:P('<path d="M18 6h22v8H23v22a8 7 0 1 1-5-6.500z"/>'),
+ Videos:P('<path d="M10 5l32 19-32 19z"/>'),
+ "Live TV":P('<circle cx="24" cy="24" r="6"/><path d="M12 12a17 17 0 0 0 0 24M36 12a17 17 0 0 1 0 24" fill="none" stroke="currentColor" stroke-width="5"/>'),
+ Photos:P('<path d="M4 8h40v32H4zM9 35h30L29 20l-8 10-4-4z" fill-rule="evenodd"/>'),
+ Radio:P('<path d="M4 16h40v26H4zM16 22a7 7 0 1 0 .01 0zM28 23v4h11v-4zM8 14L36 4l1.500 4L20 14z" fill-rule="evenodd"/>'),
+ Bistro:dots(["####.","#...#","#...#","####.","#...#","#...#","####."]), // no usable icon: own dot letter
+ "All apps":dots(["###","###","###"]),
+ Settings:P([11,24,37].map((y,j)=>[5,12.600,20.200,27.800,35.400,43].map((x,i)=>`<circle cx="${x}" cy="${y}" r="${i==[3,1,4][j]?6:2.800}"/>`).join('')).join('')),
+ HDMI:P('<path d="M3 14h42v12l-7 8H10l-7-8zM12 19v5h24v-5z" fill-rule="evenodd"/>'),
+ "TV settings":P('<path d="M4 8h40v26H4zM9 13v16h30V13zM14 38h20v4H14z" fill-rule="evenodd"/>')};
+const APPS=["Films","Series","Music","Videos","Live TV","Photos","Radio","Bistro"];
+const G={0:"ehhhhhe",1:"4c4444e",2:"eh168gv",3:"eh161he",4:"26aiv22",5:"vgu11he",6:"egguhhe",7:"v124444",8:"ehhehhe",9:"ehhf11e",A:"ehhvhhh",B:"uhhuhhu",C:"ehggghe",D:"uhhhhhu",E:"vgguggv",F:"vgguggg",G:"ehgnhhf",H:"hhhvhhh",I:"e44444e",J:"72222ic",K:"hikokih",L:"ggggggv",M:"hrllhhh",N:"hhpljhh",O:"ehhhhhe",P:"uhhuggg",Q:"ehhhlid",R:"uhhukih",S:"fgge11u",T:"v444444",U:"hhhhhhe",V:"hhhhha4",W:"hhhllla",X:"hha4ahh",Y:"hhha444",Z:"v1248gv",a:"00e1fhf",b:"gguhhhu",c:"00eggge",d:"11fhhhf",e:"00ehvge",f:"698s888",g:"00fhhhf1e",h:"gguhhhh",i:"40c444e",j:"2062222ic",k:"ggikoki",l:"c44444e",m:"00qllhh",n:"00uhhhh",o:"00ehhhe",p:"00uhhhugg",q:"00fhhhf11",r:"00mpggg",s:"00fge1u",t:"88s8896",u:"00hhhhf",v:"00hhha4",w:"00hhlla",x:"00ha4ah",y:"00hhhhf1e",z:"00v248v","'":"44",",":"00000448",".":"0000004",":":"0040400","-":"000e000"," ":""};
+function text(s,put,ox=0,oy=0,k=1,gap=1){let x=ox;for(const ch of s){const g=G[ch]||"";const w=ch==":"||ch=="'"?1:5,sh=w==1?2:0;[...g].forEach((r,y)=>{const v=parseInt(r,32);for(let b=0;b<5;b++)if(v>>(4-b)&1)for(let a=0;a<k;a++)for(let c=0;c<k;c++)put(x+(b-sh)*k+a,oy+y*k+c)});x+=(w+gap)*k}return x-gap*k}
+function matrix(cv,cols,rows,p,fn,off){cv.width=cols*p;cv.height=rows*p;const c=cv.getContext('2d'),r=p*.4;const dot=(x,y)=>{c.moveTo((x+.5)*p+r,(y+.5)*p);c.arc((x+.5)*p,(y+.5)*p,r,0,7)};if(off){c.fillStyle=off;c.beginPath();for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)dot(x,y);c.fill()}c.fillStyle='#fff';c.beginPath();fn(dot);c.fill()}
+const TIME="20:47",DATE="Thursday 31 December";
+const clock=(x,y,p)=>[`<canvas class="abs ck" data-p="${p}" style="left:${x}px;top:${y}px"></canvas>`];
+const stack=(x,y,p)=>`<canvas class="abs ck2" data-p="${p}" style="left:${x}px;top:${y}px"></canvas>`;
+
+const S={v:"A",wid:"off",hi:"evening",items:3,hdmi:0,rows:1,img:"grey",over:""};
+let nodes={},cur=null,mem={},prev=null,V=null;
+const say=m=>{const e=document.getElementById('say');if(e)e.textContent=m};
+const app=(id,n,x,y,w,h,cls,lab)=>{const inside=/\b(in|side)\b/.test(cls),kind=/\bside\b/.test(cls)?'':(/\bin\b/.test(cls)?'in':'');return`<div class="i ${cls.replace(/\bin\b/,'')}" id="${id}" data-n="${lab||n}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="box ${kind}">${IC[n]}${inside?`<span class="lb"><i></i>${lab||n}</span>`:''}</div>${inside?'':`<div class="lb c" style="top:${h+16}px"><i></i>${lab||n}</div>`}</div>`};
+const tile=(id,k,x,y,w,cap=1)=>{const o=T[k],h=Math.round(w*9/16);return`<div class="i tile" id="${id}" data-n="${o.t}" data-e="${o.e}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="im" style="height:${h}px">${k==NOIMG?`<div class="t">${o.t}</div>`:`<img alt="" width="640" height="360" src="${o.img}">`}${o.p?`<div class="p"><u style="width:${o.p*100}%"></u></div>`:''}</div>${cap?`<div class="cap" style="top:${h+16}px"><b><i></i>${o.t}</b><span>${o.e}</span></div>`:''}</div>`};
+const hd=()=>S.hdmi>2?["HDMI inputs"]:[...Array(+S.hdmi)].map((_,i)=>"HDMI "+(i+1));
+const contRows=()=>S.items?[...Array(+S.rows)].map((_,r)=>({r,ids:[...Array(+S.items)].map((_,i)=>[`c${r}_${i}`,(i+r*4)%10])})):[];
+const range=(n,f)=>[...Array(n)].map((_,i)=>f(i));
+
+// A, Shelves: clock, empty middle for later widgets, one place at the bottom. Down swaps Continue watching for the apps.
+const REAL=@@APPS@@; // real names and icons come from a private file, never from Git
+let FAV=REAL.length?REAL:APPS.slice(0,7).map(n=>[n,""]);const favs=()=>FAV;let moving=0,undo;
+let NAME=@@NAME@@; // household name, also private
+const GREET={evening:"Good evening",morning:"Good morning",afternoon:"Good afternoon",raya:"Selamat Hari Raya Aidilfitri",haji:"Selamat Hari Raya Aidiladha",cny:"Happy Chinese New Year",deepavali:"Happy Deepavali",merdeka:"Selamat Hari Merdeka",xmas:"Merry Christmas",ny:"Happy New Year"};
+const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);const greet=()=>S.hi=="off"?"":GREET[S.hi]+(NAME?", "+NAME:"");
+const mini=(id,n,x,y,w,inner,cls="")=>`<div class="i mini ${cls}" id="${id}" data-n="${n}" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px"><div class="box">${inner}</div><div class="lb c" style="top:${w+20}px"><i></i>${n}</div></div>`;
+function A(){const rows=[],R=contRows(),no=!R.length,N=R.length+1;const dots=k=>N>1?[...Array(N)].map((_,q)=>`<u class="${q==k?"on":""}"></u>`).join(""):"";let h='';const IS=88,ST=132,ry=728-(S.cut||0),ay=ry+68,W=288;
+ const sys=[...hd().map((n,i)=>["h"+i,"HDMI",n]),["set","Settings","Settings"]];
+ h+=`<div class="mv sm" data-pg>`+(S.hi=="off"?"":`<div class="abs hi" style="left:96px;top:54px">${esc(greet())}</div>`)+clock(96,S.hi=="off"?54:126,14)+`<div class="abs date" style="left:97px;top:${S.hi=="off"?168:240}px">${DATE}</div>`;
+ sys.forEach((q,i)=>h+=mini(q[0],q[2],1824-72-(sys.length-1-i)*132,54,72,IC[q[1]],i==sys.length-1?"end":""));rows.push(sys.map(q=>q[0]));
+ if(S.wid=="on"){[200,200,424].forEach((w,i)=>h+=`<div class="abs wd" style="left:${1400+[0,224,0][i]}px;top:${[200,200,424][i]}px;width:${w}px;height:200px">Widget</div>`)}
+ R.forEach(({r,ids})=>{const y=ry;h+=`<div data-one="${r}"><h2 style="left:96px;top:${y}px">${r?"Continue watching, Kids":"Continue watching"}${dots(r)}</h2><div class="mv" data-row="${r+1}">`+ids.map(([id,k],i)=>tile(id,k,96+i*(W+28),y+58,W)).join('')+`</div></div>`;rows.push(ids.map(q=>q[0]))});
+ const F=favs();h+=`<div data-one="${R.length}"><h2 style="left:96px;top:${ry}px">Apps${dots(R.length)}</h2>`;F.forEach(([n,src],i)=>h+=mini("a"+i,n,96+i*ST,ay,IS,src?`<img alt="" src="${src}">`:IC[n],src?"ph":""));
+ h+=mini("all","All apps",96+F.length*ST,ay,IS,IC["All apps"]);h+='</div>';
+ rows.push([...F.map((_,i)=>"a"+i),"all"]);
+ h+='</div>';mem={0:sys.length-1};
+ return{h,first:no?"a0":"c0_0",rows,name:"Shelves",after(id){const f=find(rows,id)[0],on=Math.max(0,f-1);document.querySelectorAll("[data-one]").forEach(e=>e.className=e.dataset.one==on?"":e.dataset.one<on?"up":"down")}}}
+
+// B, Side panel: clock and menu stay on the left. Content is on the right.
+function B(){const R=contRows(),no=!R.length;let h='',rows=[];
+ const m=[...hd().map((n,i)=>["h"+i,"HDMI",n]),["all","All apps","All apps"],["set","Settings","Settings"]];
+ h+=stack(96,58,32)+`<div class="abs date" style="left:98px;top:${58+16*32+16}px">Thu 31 December</div>`;
+ m.forEach((q,i)=>h+=app(q[0],q[1],64,1026-(m.length-i)*88,460,80,"side bare",q[2]));
+ h+=`<div class="abs" style="left:600px;top:0;width:1320px;height:1080px;overflow:hidden"><div class="mv" data-pg>`;
+ let y=54;R.forEach(({r,ids})=>{h+=`<h2 style="left:60px;top:${y}px">${r?"Continue watching, Kids":"Continue watching"}</h2><div class="mv" data-row="${r}">`+ids.map(([id,k],i)=>tile(id,k,60+i*516,y+76,480)).join('')+`</div>`;y+=500;rows.push(ids.map(q=>q[0]))});
+ const c=no?2:4,w=(1164-(c-1)*28)/c,H=no?222:208;
+ APPS.forEach((n,i)=>h+=app("a"+i,n,60+(i%c)*(w+28),y+(no?0:8)+Math.floor(i/c)*(H+28),w,H,no?"side":"sq in"));
+ for(let i=0;i<8;i+=c)rows.push(range(c,j=>"a"+(i+j)));
+ h+='</div></div>';const panel=m.map(q=>q[0]);
+ return{h,first:rows[0][0],rows,step:516,name:"Side panel",page:r=>R.length>1&&r>0?-500:0,
+  nav(id,d){const p=panel.indexOf(id);if(p>=0){if(d=="U")return panel[p-1];if(d=="D")return panel[p+1];if(d=="R")return prev&&nodes[prev]?prev:rows[0][0];return}
+   const[r,i]=find(rows,id);if(d=="L"&&i==0){prev=id;return mem.panel||"set"}return std(rows,id,d)}}}
+
+// C, Tiles: one wall of round and square tiles. It moves sideways.
+function C(){const R=contRows(),no=!R.length;let h='<div class="mv" data-pg>';const c=222,g=24,Y=i=>60+i*(c+g);const items=[];
+ const add=(id,x,y,w,hh,s)=>{items.push({id,x:x+w/2,y:y+hh/2,x0:x,w});return s};
+ const sys=[["set","Settings","Settings"],["all","All apps","All apps"],...hd().map((n,i)=>["h"+i,"HDMI",n])];
+ const cs=no?960:468;h+=`<canvas class="abs dial" data-s="${cs}" style="left:96px;top:60px"></canvas>`;
+ let ax=96+cs+40;
+ if(!no){sys.forEach((q,i)=>{const wide=0;const x=96+(i%2)*(c+g),y=Y(2+Math.floor(i/2));h+=add(q[0],x,y,c,c,app(q[0],q[1],x,y,c,c,"sq in",q[2]))});
+  if(!+S.hdmi)h+=`<div class="abs date" style="left:96px;top:${Y(3)+66}px;width:468px;text-align:center;white-space:normal">Thursday<br>31 December</div>`;
+  APPS.forEach((n,i)=>{const x=ax+(i%2)*(c+g),y=Y(Math.floor(i/2));h+=add("a"+i,x,y,c,c,app("a"+i,n,x,y,c,c,"round in"))});
+  let x=ax+468+48;R.forEach(({r,ids})=>{ids.forEach(([id,k],i)=>{const X=x+Math.floor(i/2)*(640+40),y=60+(i%2)*492;h+=add(id,X,y,640,360,tile(id,k,X,y,640))});x+=Math.ceil(ids.length/2)*680+40});
+ }else [...APPS.map((n,i)=>["a"+i,n,n]),...sys.slice().reverse()].forEach((q,i)=>{const x=ax+20+(i%3)*(c+g),y=Y(Math.floor(i/3));h+=add(q[0],x,y,c,c,app(q[0],q[1],x,y,c,c,(q[0][0]=='a'&&q[0]!='all'?"round":"sq")+" in",q[2]))});
+ h+='</div>';const by=id=>items.find(q=>q.id==id);
+ return{h,first:"a0",rows:[],name:"Tiles",shift(id){const q=by(id);const right=q.x0+q.w-1824;return right>0?-(right):0},
+  nav(id,d){const o=by(id),hz=d=="L"||d=="R",sg=d=="R"||d=="D"?1:-1;let best=null,bs=1e9;for(const q of items){const a=(hz?q.x-o.x:q.y-o.y)*sg,b=Math.abs(hz?q.y-o.y:q.x-o.x);if(a<40)continue;if(!hz&&b>240)continue;const s=a+b*2;if(s<bs){bs=s;best=q.id}}return best}}}
+
+// D, Display: a dot display names the item in focus. One line of tiles at a time.
+let src=0,idle;
+function D(){const R=contRows();const L=[];R.forEach(({r,ids})=>L.push([r?"Continue, Kids":"Continue watching",ids.map(([id,k],i)=>tile(id,k,30+i*436,60,400,0))]));
+ L.push(["Apps",[...APPS,"All apps"].map((n,i)=>app("a"+i,n,30+i*262,60,200,200,n=="All apps"?"sq":"round"))]);
+ if(+S.hdmi)L.push(["HDMI inputs",hd().map((n,i)=>app("h"+i,"HDMI",30+i*262,60,200,200,"sq",n))]);
+ L.push(["Settings",[app("set","Settings",50,60,200,200,"sq","LilyTV settings"),app("tvs","TV settings",50+300,60,200,200,"sq","TV settings")]]);
+ const idsOf=a=>a.map(s=>s.match(/id="([^"]+)"/)[1]);const rows=L.map(l=>idsOf(l[1]));
+ let h=`<canvas class="abs" id="disp" style="left:96px;top:60px"></canvas>`;
+ L.forEach((l,i)=>h+=`<div class="src" id="s${i}" style="top:${690+i*68}px">${l[0]}</div><div class="abs" data-line="${i}" style="left:490px;top:640px;width:1430px;height:400px;overflow:hidden"><div class="mv" data-row="${i}">${l[1].join('')}</div></div>`);
+ return{h:h,first:rows[0][0],rows,step:0,clip:480,name:"Display",names:L.map(l=>l[0]),
+  after(id){const[r]=find(rows,id);document.querySelectorAll('[data-line]').forEach(e=>e.style.visibility=e.dataset.line==r?'visible':'hidden');document.querySelectorAll('.src').forEach((e,i)=>e.classList.toggle('on',i==r));const n=nodes[id].dataset;disp(n.n,n.e||L[r][0]);clearTimeout(idle);if(!S.bare)idle=setTimeout(()=>disp(),9000)}}}
+function disp(a,b){const cv=document.getElementById('disp');if(!cv)return;matrix(cv,144,46,12,d=>{if(!a){text(TIME,d,29,8,3);text(DATE,d,12,36,1)}else{const k=a.length*6*2<=144?2:1;text(a,d,0,k==2?2:4,k);text(b,d,0,k==2?21:16,1);text(TIME,d,115,38,1)}},'#1d1d1d')}
+
+const find=(rows,id)=>{for(let r=0;r<rows.length;r++){const i=rows[r].indexOf(id);if(i>=0)return[r,i]}return[-1,-1]};
+function std(rows,id,d){const[r,i]=find(rows,id);if(d=="L")return rows[r][i-1];if(d=="R")return rows[r][i+1];const n=r+(d=="D"?1:-1);if(!rows[n])return;
+ if(S.v=="B"&&rows[n][0][0]=="a"&&rows[r][0][0]=="a")return rows[n][i];const m=mem[n]??0;return rows[n][Math.min(m,rows[n].length-1)]}
+function render(){mem={};prev=null;clearTimeout(idle);V={A,B,C,D}[S.v]();const H=document.getElementById('home');H.innerHTML=V.h;H.className=S.img=="colour"?"colour":"";nodes={};H.querySelectorAll('.i').forEach(e=>{nodes[e.id]=e;e.onclick=()=>{set(e.id);ok()}});
+ H.querySelectorAll('.ck').forEach(c=>matrix(c,26,7,+c.dataset.p,d=>text(TIME,d)));
+ H.querySelectorAll('.ck2').forEach(c=>matrix(c,11,16,+c.dataset.p,d=>{text(TIME.slice(0,2),d);text(TIME.slice(3),d,0,9)}));
+ H.querySelectorAll('.dial').forEach(c=>{const s=+c.dataset.s;c.width=c.height=s;const x=c.getContext('2d'),k=s/468;x.fillStyle='#1e1e1e';x.beginPath();x.arc(s/2,s/2,s/2,0,7);x.fill();for(let i=0;i<60;i++){const a=i/60*6.2832-1.5708;x.fillStyle=i<=47?'#fff':'#555';x.beginPath();x.arc(s/2+Math.cos(a)*s*.462,s/2+Math.sin(a)*s*.462,5*k,0,7);x.fill()}
+  x.fillStyle='#fff';const p=12*k,ox=(s-26*p)/2,oy=(s-7*p)/2;x.beginPath();text(TIME,(a,b)=>{x.moveTo(ox+(a+.9)*p,oy+(b+.5)*p);x.arc(ox+(a+.5)*p,oy+(b+.5)*p,p*.42,0,7)});x.fill()});
+ cur=null;set(V.first);over(S.over)}
+function set(id){if(!id||!nodes[id])return false;if(cur)nodes[cur].classList.remove('f');cur=id;nodes[id].classList.add('f');
+ const[r,i]=find(V.rows,id);if(r>=0){mem[r]=i;const m=document.querySelector(`[data-row="${r}"]`);if(m){const e=nodes[id],x=parseFloat(e.style.left),w=parseFloat(e.style.width),lim=S.v=="B"?1224:S.v=="D"?1334:1824,left=S.v=="B"?60:S.v=="D"?30:96;let t=+m.dataset.x||0;if(x+w+t>lim)t=lim-x-w;if(x+t<left)t=left-x;m.dataset.x=t;m.style.transform=`translateX(${t}px)`}}else if(S.v=="B")mem.panel=id;
+ const pg=document.querySelector('[data-pg]');if(pg){if(V.page&&r>=0)pg.style.transform=`translateY(${V.page(r)}px)`;if(V.shift)pg.style.transform=`translateX(${V.shift(id)}px)`}
+ V.after&&V.after(id);say(`Focus: ${nodes[id].dataset.n}`);return true}
+let mi=0,ml=[],ma=[];
+function over(w){S.over=w;const o=document.getElementById('ov'),s=document.getElementById('safe');o.style.display=w=="menu"?'block':'none';s.style.display=w=="safe"||w=="reset"?'block':'none';mi=0;
+ if(w=="menu"){let e=nodes[cur];const ap=S.v=="A"&&/^a\d/.test(cur);if(!ap&&!e.classList.contains('tile')){const c=Object.values(nodes).find(n=>n.classList.contains('tile'));if(!c){S.over='';o.style.display='none';return}set(c.id);e=c}
+  const k=document.getElementById('tv').getBoundingClientRect(),z=k.width/1920,b=e.querySelector('.im,.box').getBoundingClientRect();let x=(b.right-k.left)/z+36,y=(b.top-k.top)/z;if(x+400>1824)x=(b.left-k.left)/z-436;y=Math.min(y,1026-204);
+  ml=ap?["Open","Move","Remove from this row"]:["Continue","Hide from this row","Open Nuvio"];o.innerHTML=`<div class="m" style="left:${x}px;top:${y}px">${ml.map(t=>`<div><i></i>${t}</div>`).join('')}</div>`;ma=[...o.querySelectorAll('.m div')]}
+ if(w=="safe"){ml=["Try again","Open Settings","Open another launcher","Reset LilyTV"];s.innerHTML=`<h1>LilyTV did not start</h1><p>It failed three times in a row. Try again, or use another home screen for now.</p>`+ml.map(t=>`<div class="b">${t}</div>`).join('');ma=[...s.querySelectorAll('.b')]}
+ if(w=="reset"){ml=["Keep everything","Reset LilyTV"];s.innerHTML=`<h1>Reset LilyTV?</h1><p>This clears your favourite apps and LilyTV settings. Your other apps stay as they are.</p>`+ml.map(t=>`<div class="b">${t}</div>`).join('');ma=[...s.querySelectorAll('.b')]}
+ if(w){ma[0].classList.add('f');ma.forEach((e,i)=>e.onclick=()=>{mk(i);ok()});say(`Focus: ${ml[0]}`)}}
+const mk=i=>{if(!ma[i])return say("End of the list. The focus stays.");ma[mi].classList.remove('f');mi=i;ma[i].classList.add('f');say(`Focus: ${ml[i]}`)};
+const again=id=>{render();set(id)||set(V.first)};
+function ok(){if(moving){moving=0;nodes[cur].classList.remove("mv2");return say("OK: the app stays here.")}if(S.over){const t=ml[mi],w=S.over;
+ if(t=="Move"){over("");moving=1;undo=[...FAV];nodes[cur].classList.add("mv2");return say("Move: use Left and Right, then press OK. Back cancels.")}
+ if(t=="Remove from this row"){const k=+cur.slice(1),[g]=FAV.splice(k,1);S.over="";again(FAV.length?"a"+Math.min(k,FAV.length-1):"all");return say(`${g[0]} is not in the row now. It is still in All apps.`)}if(t=="Reset LilyTV"&&w=="safe"){over("reset");say("Focus: Keep everything");return}over(t=="Keep everything"?"safe":"");say(`OK on "${t}".`);return}say(`OK: opens ${nodes[cur].dataset.n}.`)}
+function key(k){if(moving){const i=+cur.slice(1),j=i+(k=="R"?1:k=="L"?-1:0);if(k=="B"){FAV=undo;moving=0;again("a0");return say("Back: the move is cancelled.")}if(k=="O"||k=="H"){ok();if(k=="O")return}else{if(j!=i&&FAV[j]){[FAV[i],FAV[j]]=[FAV[j],FAV[i]];again("a"+j);nodes[cur].classList.add("mv2")}return}}if(k=="H"){if(S.over=="menu")over("");if(S.over)return say("Home on the safe screen: it stays.");render();return say(`Home: back to ${nodes[cur].dataset.n}, the start position.`)}
+ if(k=="B"){if(S.over=="menu"){over("");return say(`Back: closes the menu. Focus: ${nodes[cur].dataset.n}`)}if(S.over=="reset")return over("safe");if(S.over)return say("Back on the safe screen: it stays.");render();return say(`Back: to ${nodes[cur].dataset.n}, the start position. Home screen stays open.`)}
+ if(k=="O")return ok();if(k=="M"){if(!S.over&&(nodes[cur].classList.contains('tile')||S.v=="A"&&/^a\d/.test(cur)))over("menu");else say("Long press: no menu on this item in the prototype.");return}
+ if(S.over){if(k=="U")mk(mi-1);if(k=="D")mk(mi+1);return}
+ const n=(V.nav||((i,d)=>std(V.rows,i,d)))(cur,k);if(!set(n))say(`End. The focus stays on ${nodes[cur].dataset.n}.`)}
+// controls outside the TV
+const OPT={v:[["A","A Shelves"],["B","B Side panel"],["C","C Tiles"],["D","D Display"]],items:[[1,"1"],[3,"3"],[10,"10"],[0,"No row"]],hdmi:[[0,"None"],[2,"2"],[4,"4"]],rows:[[1,"1"],[2,"2"]],hi:[["morning","Morning"],["evening","Evening"],["raya","Hari Raya"],["cny","Chinese New Year"],["deepavali","Deepavali"],["merdeka","Merdeka"],["ny","New Year"],["off","Off"]],wid:[["off","Hidden"],["on","Example"]],img:[["grey","Grey"],["colour","Colour"]]};
+const LAB={v:"Layout",items:"Items",hdmi:"HDMI inputs",rows:"Content rows",hi:"Greeting (A)",wid:"Later widgets (A)",img:"Images"};
+function ctl(){const c=document.getElementById('ctl');c.innerHTML=Object.entries(OPT).map(([k,o])=>`<fieldset><legend>${LAB[k]}</legend>${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</fieldset>`).join('')+`<fieldset><label>Household name (A) <input id="nm" maxlength="24" value="${esc(NAME)}"></label></fieldset><fieldset><legend>Screens</legend><button data-o="menu">Long-press menu</button><button data-o="safe">Safe screen</button></fieldset><fieldset><legend>Remote</legend>${[["L","Left"],["U","Up"],["D","Down"],["R","Right"],["O","OK"],["M","Hold OK"],["B","Back"],["H","Home"]].map(([k,t])=>`<button data-r="${k}">${t}</button>`).join('')}</fieldset><div id="say" role="status"></div>`;
+ document.getElementById("nm").oninput=e=>{NAME=e.target.value.trim();render()};
+ c.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.k){S[d.k]=d.v;if(d.k=="items"||d.k=="hdmi"||d.k=="rows")S[d.k]=+d.v;S.over="";c.querySelectorAll(`[data-k="${d.k}"]`).forEach(x=>x.setAttribute('aria-pressed',x==b));render()}if(d.o)over(d.o);if(d.r)key(d.r);document.getElementById('wrap').focus({preventScroll:true})}}
+const KM={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R",Escape:"B",Backspace:"B",h:"H",Home:"H",m:"M"};let held=0;
+const w=document.getElementById('wrap');
+document.addEventListener('keydown',e=>{if(e.target.closest('button,input'))return;if(e.key=="Enter"){e.preventDefault();if(e.repeat&&!held){held=1;key("M")}return}const k=KM[e.key];if(k){e.preventDefault();key(k)}});
+document.addEventListener('keyup',e=>{if(e.target.closest('button,input'))return;if(e.key=="Enter"){if(!held)key("O");held=0}});
+const fit=()=>{const z=w.clientWidth/1920;document.getElementById('tv').style.transform=`scale(${z})`;w.style.height=1080*z+'px'};
+new URLSearchParams(location.hash.slice(1)).forEach((v,k)=>S[k]=/^\d+$/.test(v)?+v:v);
+if(S.bare){document.getElementById('ctl').remove();w.style.width='1920px'}else ctl();
+// live reload: the state stays in the address, so a design change keeps the same view
+const keep=()=>{if(!S.bare)history.replaceState(null,"","#"+new URLSearchParams(Object.keys(OPT).map(k=>[k,S[k]])))};
+if(location.protocol.startsWith("http")&&!S.bare){document.getElementById("ctl").addEventListener("click",keep);let v;setInterval(async()=>{try{const t=await(await fetch("/v")).text();if(v&&t!=v){keep();location.reload()}v=t}catch{}},1000)}
+fit();new ResizeObserver(fit).observe(w);render();const O=S.over;S.over="";if(S.keys)for(const k of S.keys)key(k);if(O)over(O);if(S.idle)disp();
+if(S.test){const out=[];let n=0;const bad=m=>out.push(m);
+matrix=()=>{};disp=()=>{};T.forEach(t=>t.img="");const fresh=()=>{mem=S.v=="A"?{0:hd().length}:{};prev=null;document.querySelectorAll("[data-row]").forEach(m=>{m.dataset.x=0;m.style.transform=""})};
+for(const v of S.test)for(const items of [0,1,3,10])for(const hdmi of [0,1,2,4])for(const rows of items?[1,2]:[1]){Object.assign(S,{v,items,hdmi,rows,over:""});render();const tag=[v,items,hdmi,rows].join("/"),first=cur,all=Object.keys(nodes),seen=new Set([first]),q=[first],edges={};
+ // each node is entered fresh, so that memory of a row cannot hide a trap
+ while(q.length){const a=q.shift();edges[a]=[];for(const d of "LRUD"){fresh();set(a);key(d);n++;if(cur!=a)edges[a].push(cur);if(!seen.has(cur)){seen.add(cur);q.push(cur)}
+  if(d=="L"){const e=nodes[cur].getBoundingClientRect();if(e.left<56||e.right>1866||e.top<48||e.bottom>1030)bad(tag+" outside the safe area: "+cur+" "+[e.left,e.top,e.right,e.bottom].map(Math.round))}}}
+ if(v=="A")for(const a of all){fresh();set(a);const vis=Object.values(nodes).filter(e=>{const o=e.closest("[data-one]");return o&&o.className==""}).map(e=>e.closest("[data-one]").dataset.one);if(new Set(vis).size!=1)bad(tag+" more than one row visible at "+a);const o=nodes[a].closest("[data-one]");if(o&&o.className)bad(tag+" focus on a hidden item "+a)}
+ all.filter(i=>!seen.has(i)).forEach(i=>bad(tag+" not reachable: "+i));
+ for(const a of all){const s2=new Set([a]),w=[a];while(w.length)for(const b of edges[w.shift()]||[])if(!s2.has(b)){s2.add(b);w.push(b)}if(!s2.has("set"))bad(tag+" no path to Settings from "+a);if(!s2.has(first))bad(tag+" no path to start from "+a)}}
+document.body.innerHTML="<pre>RESULT moves="+n+" faults="+out.length+"\n"+out.slice(0,40).join("\n")+"</pre>"}
+</script></body></html>
