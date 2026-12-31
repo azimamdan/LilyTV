@@ -2,7 +2,7 @@
 
 The single source for how LilyTV looks, moves and speaks. Read it before you add or change a screen, a component, a widget or text in the app. If a new decision changes a rule, change the rule here in the same pull request.
 
-Reasons and images are in the tickets: [home screen](https://github.com/azimamdan/LilyTV/issues/14), [all apps, settings and first start](https://github.com/azimamdan/LilyTV/issues/20), [Home button and safe screen](https://github.com/azimamdan/LilyTV/issues/12), ["Continue watching"](https://github.com/azimamdan/LilyTV/issues/11), [technology and limits](https://github.com/azimamdan/LilyTV/issues/13).
+Reasons and images are in the tickets: [home screen](https://github.com/azimamdan/LilyTV/issues/14), [all apps, settings and first start](https://github.com/azimamdan/LilyTV/issues/20), [Home button and safe screen](https://github.com/azimamdan/LilyTV/issues/12), ["Continue watching"](https://github.com/azimamdan/LilyTV/issues/11), [technology and limits](https://github.com/azimamdan/LilyTV/issues/13), [releases and updates](https://github.com/azimamdan/LilyTV/issues/15).
 
 **[untested]** marks what nobody has seen or tried on the TV. On a heading, it covers the full section. The owner checked still images of the home screen on an onn. 4K Pro: its sizes, colours, tiles and text. All other results come from an HTML prototype in Chrome. When a TV test passes, remove the mark.
 
@@ -232,6 +232,7 @@ From the top: "Set up LilyTV" with one dot for each step (y 27), a symbol in lar
 
 - The explanation says what occurs, and what occurs after "Skip". A permission step comes before the Android question.
 - Show only the steps that apply to this TV. Save each step.
+- "Let LilyTV update itself?" comes after "Pick apps for your home screen", on each TV. The setup thus has three to five steps. Explanation: "Updates install while the TV is in standby. Android will ask you to allow LilyTV to install apps. If you skip this, you can allow it later in Settings." Buttons: "Allow" and "Skip".
 - After the last step, the home screen opens.
 
 ### Message **[untested]**
@@ -240,7 +241,25 @@ One line on `tile`, at the lower left inside the safe area, for 4 seconds. It ne
 
 ### Safe screen **[untested]**
 
-The one screen outside this design system. It uses standard Android Views and the system font, black, with no images, no custom font and no shared drawing code, because it must open when the rest fails. Title 32 sp, text 18 sp, four buttons of 450 × 42 dp with a line, white with black text in focus. Back and Home stay on it. The texts are in the [home screen ticket](https://github.com/azimamdan/LilyTV/issues/14).
+The one screen outside this design system. It uses standard Android Views and the system font, black, with no images, no custom font and no shared drawing code, because it must open when the rest fails. Title 32 sp, text 18 sp, five buttons of 450 × 42 dp with a line, white with black text in focus. Back and Home stay on it. The texts are in the [home screen ticket](https://github.com/azimamdan/LilyTV/issues/14).
+
+The fifth button is "Check for update", directly after "Try again". It starts the separate update part of LilyTV, because the safe screen itself uses no network. The owner saw this screen with four buttons, so check that five fit inside the safe area.
+
+### Updates **[untested]**
+
+The first item in "About LilyTV". It is a list page like the other settings. An update never opens a message, a dialog or a screen by itself, and it never interrupts a film.
+
+| Part | Text |
+|---|---|
+| State | "Up to date", "Version 1.2.0 is ready", "Needs permission", "Could not check", "Not enough space", "Android did not install the update" |
+| Information | Installed version, last check, and what is new in five short lines or fewer |
+| Action | "Check now", "Install now" if a version is ready, "Allow updates" if the permission is absent |
+| Switch | "Install updates automatically". On if the person allowed updates in the first start |
+| Switch | "Get early versions". Off at the start. Note: "You get new versions about a week before other people. They can have more faults." |
+
+- The item in "About LilyTV" shows the same state in Small.
+- On the home screen, the only sign is the name of the Settings circle in focus: "Settings, update ready". It shows only if an update is ready and the person must act.
+- First focus: "Install now", "Allow updates" or "Check now", in this order. Back goes to "About LilyTV".
 
 ## Text in the app
 
