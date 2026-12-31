@@ -49,3 +49,8 @@ captures/
 Thumbs.db
 node_modules/
 *.log
+skills-lock.json
+
+# The owner's private skills, installed locally
+/.claude/skills/orchestrate/
+/.claude/skills/bootstrap/
