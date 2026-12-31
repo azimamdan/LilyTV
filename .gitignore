@@ -1,0 +1,51 @@
+# Secrets and signing keys: never commit these
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+secrets.properties
+google-services.json
+service-account*.json
+credentials*.json
+adbkey
+adbkey.pub
+
+# Private data taken from the TV (package lists, logs, serials, IP addresses)
+/private/
+/device-dumps/
+*.logcat
+bugreport*
+*.hprof
+
+# Local machine and agent settings
+local.properties
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Android and Gradle builds
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Editors, OS and dependencies
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
