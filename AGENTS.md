@@ -38,6 +38,10 @@ The Matt Pocock and superpowers plugins are off for this project in `.claude/set
 
 For UI, user-facing copy, mobile layout or code comments, load `antislop` plus the one that fits: `antislop-ui`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-code`. The owner has chosen **during** mode: apply it while working, without asking which mode.
 
+### Design
+
+Before you add or change a screen, a component, a widget or text in the app, read `DESIGN.md`. It is the single source for the look, the focus rules and the wording.
+
 ### Issue tracker
 
 Issues are tracked in this repo's GitHub Issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
