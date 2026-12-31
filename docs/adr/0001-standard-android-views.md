@@ -1,0 +1,3 @@
+# Draw LilyTV with standard Android Views
+
+LilyTV uses Kotlin with standard Android Views, not Compose for TV, although Google adds new features only to Compose. LilyTV is a home screen with few screens, it installs from GitHub, and it must start fast immediately after each update. Views are a part of Android, so they need no precompiled profile, and the safe screen can operate without an extra library. We accept more code for each screen and only critical fixes from Google. No test on the target TV has proved that Views are faster, so the release limits for start time and memory check the result.
