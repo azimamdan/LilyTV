@@ -1,0 +1,270 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PROTOTYPE LilyTV other screens</title>
+<!-- PROTOTYPE, throwaway. Question: how do all apps, settings and first start look and operate (ticket 20)? #v=A..C picks the all-apps layout -->
+<style>
+@font-face{font-family:Atk;src:url(data:font/woff2;base64,@@ATK@@) format("woff2");font-weight:200 800}
+:root{--bg:#000;--fg:#fff;--dim:#b8b8b8;--tile:#1e1e1e;--line:#4a4a4a;--red:#ff3b30}
+body{margin:0;font-family:Atk,system-ui,sans-serif;color:var(--foreground,#111)}
+#wrap{position:relative;width:100%;overflow:hidden;background:#000}
+#tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;color:#fff;overflow:hidden;font:400 28px/36px Atk,Roboto,sans-serif}
+#tv *{box-sizing:border-box}
+#tv .abs,#tv .i{position:absolute}#tv .i{cursor:pointer}
+.nw{white-space:nowrap}.dim{color:var(--dim)}
+.h1{position:absolute;left:96px;top:54px;font:500 40px/48px Atk;white-space:nowrap}
+.h2{position:absolute;font:500 28px/36px Atk;white-space:nowrap}
+.h2 u{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6a6a6a;margin-left:12px;vertical-align:4px}.h2 u:first-of-type{margin-left:24px}.h2 u.on{background:#fff}
+.clip{position:absolute;left:0;right:0;overflow:hidden}
+.mv{position:absolute;left:0;top:0;width:1920px;transition:transform .16s cubic-bezier(.2,0,0,1)}
+.dot{display:none;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:3px;flex:none}
+.f .dot{display:inline-block}
+.ci{position:absolute;border-radius:50%;background:var(--tile);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .12s,background-color .12s,color .12s}
+.ci svg{width:44%;height:44%;fill:currentColor}
+.ci.ap{border:2px solid var(--line)}.ci.ap svg{width:100%;height:100%;filter:grayscale(1) brightness(.85);transition:filter .12s}
+.f .ci{background:#fff;color:#000;transform:scale(1.08)}
+.f .ci.ap{background:var(--tile);border-color:#000;outline:5px solid #fff;transform:scale(1.1)}.f .ci.ap svg{filter:none}
+.lb{position:absolute;display:none;white-space:nowrap;font-size:26px;line-height:32px;max-width:420px}
+.lb span{overflow:hidden;text-overflow:ellipsis}.f .lb{display:flex;align-items:center}
+.nm{position:absolute;left:100px;right:0;top:0;bottom:0;display:flex;align-items:center;color:var(--dim);font-size:28px;line-height:36px}.nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f .nm{color:#fff}
+.im{position:absolute;inset:0;border-radius:10px;overflow:hidden;background:var(--tile);transition:transform .12s}.im img{width:100%;height:100%;display:block;object-fit:cover;filter:grayscale(1) brightness(.82)}
+.f .im{outline:5px solid #fff;outline-offset:4px;transform:scale(1.03)}.f .im img{filter:none}
+.cp{position:absolute;left:0;right:0;top:178px;color:var(--dim);font-size:24px;line-height:30px}.cp b{display:flex;align-items:center;font:500 26px/32px Atk}.f .cp b{color:#fff}
+#ov{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none}
+.m{position:absolute;width:400px;background:#000;border:2px solid #fff;border-radius:20px;padding:10px}
+.m .o{height:60px;line-height:60px;padding:0 24px;border-radius:12px;white-space:nowrap;cursor:pointer}
+.o i{display:none;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:14px;vertical-align:3px}
+.o.f{background:#fff;color:#000;font-weight:500}.o.f i{display:inline-block}
+.m.dlg{width:720px;left:600px;top:300px;padding:40px 30px 30px}.dlg h3{margin:0 24px 12px;font:500 32px/40px Atk}.dlg p{margin:0 24px 28px;color:var(--dim)}
+#msg{position:absolute;left:96px;bottom:54px;background:var(--tile);border-radius:10px;padding:14px 24px;display:none}
+#ctl{padding:14px 0;font-size:15px;line-height:22px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+#ctl fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#ctl legend{float:left;margin-right:8px}
+#ctl button{font:inherit;min-width:44px;min-height:44px;padding:0 12px;background:var(--card,#fff);color:inherit;border:1px solid var(--border,#888);border-radius:6px;cursor:pointer}
+#ctl button[aria-pressed=true]{background:var(--foreground,#111);color:var(--background,#fff)}
+#ctl button:focus-visible,#wrap:focus-visible{outline:3px solid var(--ring,#36f);outline-offset:2px}
+#say{flex-basis:100%;min-height:22px}
+@media (prefers-reduced-motion:reduce){#tv *{transition:none!important}}
+.li{border-radius:12px}.li .t,.li .s{position:absolute;left:32px;right:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .t{top:11px;font-weight:500}.li .s{top:49px;font-size:24px;line-height:30px;color:var(--dim)}
+.li .dot{position:absolute;left:11px;top:23px;margin:0}.li.f{background:#fff;color:#000}.li.f .s{color:#3a3a3a}.li.one .t{top:28px}.li.one .dot{top:40px}
+.sw{position:absolute;right:28px;top:30px;width:60px;height:32px;border:2px solid #8a8a8a;border-radius:16px}.sw:after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#8a8a8a}
+.sw.on{background:#fff;border-color:#fff}.sw.on:after{left:32px;background:#000}.f .sw{border-color:#5a5a5a}.f .sw:after{background:#5a5a5a}.f .sw.on{background:#000;border-color:#000}.f .sw.on:after{background:#fff}
+.note{position:absolute;left:96px;width:900px;font-size:24px;line-height:34px;color:var(--dim)}
+.bt{border:2px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 24px;font-weight:500}.bt.f{background:#fff;color:#000;border-color:#fff}
+.fld{position:absolute;left:96px;top:190px;width:900px;height:72px;border-bottom:2px solid #fff;font:500 40px/64px Atk;white-space:nowrap}.fld:after{content:"";display:inline-block;width:3px;height:44px;background:#fff;vertical-align:-8px;margin-left:4px}
+.kb{position:absolute;left:0;right:0;top:610px;bottom:0;background:#2a2d31}.ky{border-radius:8px;background:#3c4046;display:flex;align-items:center;justify-content:center;font-family:Roboto,sans-serif}.ky.f{background:#fff;color:#000}
+.st{position:absolute;left:96px;width:1000px;display:flex}.st b{width:48px;flex:none;font-weight:500}.st span{color:var(--dim)}
+.bd{position:absolute;right:-8px;bottom:-8px;width:36px;height:36px;border-radius:50%;background:#fff;color:#000;border:3px solid #000;font:600 20px/30px Atk;text-align:center;z-index:1}
+.tx{position:absolute;left:96px;width:880px;font-size:28px;line-height:40px;color:var(--dim)}
+.pk{border-radius:12px;font:500 40px/88px Atk;text-align:center;white-space:nowrap;border:2px solid var(--line)}.pk.f{background:#fff;color:#000;border-color:#fff}.pk .dot{position:absolute;left:16px;top:36px;margin:0}
+.nb{position:absolute;text-align:center;color:var(--dim)}
+</style></head><body>
+<main><div id="wrap" tabindex="0" aria-label="TV screen. Arrow keys move the focus."><div id="tv"><div id="sc"></div><div id="msg"></div><div id="ov"></div></div></div><div id="ctl"></div></main>
+<script>
+const STILLS=@@STILLS@@;
+@@G@@
+const $=i=>document.getElementById(i),esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const S={v:"B",n:54,row:7,scr:"first",who:"you",hdmi:0,items:3,day:"evening",cw:"ok",hb:"full",later:"no"};
+// ---------- drawing
+const P=(d,b=48)=>`<svg viewBox="0 0 ${b} ${b}" aria-hidden="true">${d}</svg>`;
+const glyph=c=>{const g=G[c.toUpperCase()]||G.A;return[...g].map((r,y)=>{const v=parseInt(r,32);return[0,1,2,3,4].map(b=>v>>(4-b)&1?[b,y]:0).filter(Boolean)}).flat()};
+const letter=c=>P(glyph(c).map(([x,y])=>`<circle cx="${12+x*6}" cy="${6+y*6}" r="2.500"/>`).join(''));
+const IC={hdmi:P('<path d="M3 14h42v12l-7 8H10l-7-8zM12 19v5h24v-5z" fill-rule="evenodd"/>'),all:P([7,24,41].map(y=>[7,24,41].map(x=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')).join('')),
+ set:P([11,24,37].map((y,j)=>[5,12.6,20.2,27.8,35.4,43].map((x,i)=>`<circle cx="${x}" cy="${y}" r="${i==[3,1,4][j]?6:2.8}"/>`).join('')).join(''))};
+const SH=['<path d="M17 13l19 11-19 11z"/>','<circle cx="24" cy="24" r="11"/>','<path d="M13 13h22v22H13z"/>','<path d="M12 34L24 12l12 22z"/>','<path d="M12 18h24v5H12zM12 27h16v5H12z"/>','<path d="M24 11a13 13 0 1 0 13 13H24z"/>','<path d="M12 12h10v24H12zM26 20h10v16H26z"/>','<circle cx="18" cy="24" r="8"/><circle cx="32" cy="24" r="5"/>','<path d="M11 24q6.500-14 13 0t13 0v5q-6.500 14-13 0t-13 0z"/>'];
+const HU=["#b3261e","#1b5fc1","#127a43","#e0a100","#5b3cc4","#e8e8e8","#0b7285","#c2410c","#222","#a61e5d"];
+const art=k=>P(`<path fill="${HU[k*7%10]}" d="M0 0h48v48H0z"/><g fill="${HU[k*7%10]=="#e8e8e8"?"#222":"#fff"}">${SH[k%9]}</g>`);
+const canvas=(id,cols,p)=>`<canvas class="abs" id="${id}" width="${cols*p}" height="${7*p}"></canvas>`;
+const paint=(cv,s,p)=>{const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#fff';let x=0;for(const ch of s){const w=ch==":"?1:5;glyph2(ch).forEach(([a,b])=>{c.beginPath();c.arc((x+a-(w==1?2:0)+.5)*p,(b+.5)*p,p*.4,0,7);c.fill()});x+=w+1}};
+const glyph2=c=>{const g=G[c]||"";return[...g].map((r,y)=>{const v=parseInt(r,32);return[0,1,2,3,4].map(b=>v>>(4-b)&1?[b,y]:0).filter(Boolean)}).flat()};
+// ---------- invented apps. Flags: p = made for phones, s = part of the TV, x = no usable icon
+const RAW="Anthill TV,Arcade Shelf,Atlas Maps:p,Backyard Birds,Bistro:x,Blue Kettle,Board Games,Calm Rain,Cartoon Barn,Chess Corner,Cinema Paradox,City Radio,Clock Tower:p,Cooking Daily,Desert Drive,Docs Reader:p,Early News,Family Photos,Farm Life,File Box,Films,Fireplace,Garden Year,Harbour Live,History Vault,Internet Speed:x,Jazz Cellar,Kids Corner,Kite,Language Lab:p,Lighthouse Player,Live TV,Match Day,Media Server,Moonbase,Museum Walks and Virtual Gallery Tours,Music,National Library of Short Films and Documentaries,Night Sky,Notes:p,Ocean Cam,Photos,Piano,Play Store:s,Podcasts,Quiz Night,Radio,Recipe Box:p,Remote Desk:x,Series,Settings:s,Sleep Sounds,Snow Report,Sports Hall,Stretch,Tennis,Train Cab View,Videos,Weather Map,Workshop,World Clock:p,Yoga at Home,Zoo Cams".split(",").map((t,k)=>{const[n,f=""]=t.split(":");return{n,p:f=="p",s:f=="s",x:f=="x",k}});
+const FIRST=["Films","Series","Music","Videos","Live TV","Photos","Radio","Kids Corner","Podcasts","City Radio","Fireplace","Night Sky"];
+let APPS=[],FAV=[];
+function seed(){APPS=(S.n>=RAW.length?[...RAW,...RAW.filter(a=>!a.s).slice(0,S.n-RAW.length).map(a=>({...a,n:a.n+" 2",k:a.k+3}))]:RAW.filter((a,i)=>FIRST.includes(a.n)||a.s||i%Math.max(1,Math.round(RAW.length/(S.n-13)))==0||S.n>50).slice(0,S.n)).sort((a,b)=>a.n.localeCompare(b.n));FAV=FIRST.slice(0,S.row)}
+const byName=n=>APPS.find(a=>a.n==n);
+const tv=()=>APPS.filter(a=>!a.p),ph=()=>APPS.filter(a=>a.p);
+// ---------- screens. Each returns {h, rows, first}. N holds positions for the focus rules.
+let N={},V,cur,want,stack=[],mem={};
+const node=(id,x,y,w,h,inner,cls="")=>{N[id]={x,y,w,h};return`<div class="i ${cls}" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`};
+const icon=(a,w)=>`<div class="ci ${a.x?"":"ap"}" style="left:0;top:0;width:${w}px;height:${w}px">${a.x?letter(a.n[0]):art(a.k)}</div>`;
+const lab=(t,w)=>`<div class="lb" style="top:${w+20}px"><i class="dot"></i><span>${esc(t)}</span></div>`;
+const circ=(id,a,x,y,w=88)=>{const s=node(id,x,y,w,w,icon(a,w)+lab(a.n,w));N[id].app=a;N[id].name=a.n;return s};
+const sys=(id,ic,t,x,y,w)=>{const s=node(id,x,y,w,w,`<div class="ci" style="inset:0">${IC[ic]}</div>`+lab(t,w));N[id].name=t;return s};
+const TITLES=[["Lanterns of Brack Hill","Season 2, episode 4"],["The Tin Orchard","Season 1, episode 7"],["Nine Slow Winters","Film"]];
+const SC={
+home(){const T=S.cw=="ok"?TITLES.slice(0,S.items):[],y=728,hd=S.hdmi>2?["HDMI inputs"]:HD.slice(0,S.hdmi).map(q=>q[0]),rows=[[...hd.map((_,i)=>"h"+i),"set"]];const d=k=>T.length?`<u class="${k?"":"on"}"></u><u class="${k?"on":""}"></u>`:"";
+ const g=greet(),dy=g?0:-72;let h=`<div class="h1">${esc(g)}</div><div class="abs" style="left:96px;top:${126+dy}px;height:98px">${canvas("ck",26,14)}</div><div class="abs nw dim" style="left:97px;top:${240+dy}px">${dateText()}</div>`+hd.map((n,i)=>sys("h"+i,"hdmi",n,1752-(hd.length-i)*132,54,72)).join("")+sys("set","set","Settings",1752,54,72);mem[0]=hd.length;
+ if(T.length){h+=`<div data-one="1"><div class="h2" style="left:96px;top:${y}px">Continue watching${d(0)}</div>`+T.map(([t,e],i)=>{const s=node("c"+i,96+i*316,786,288,162,`<div class="im"><img alt="" width="288" height="162" src="${STILLS[i]}"></div><div class="cp"><b><i class="dot"></i>${t}</b>${e}</div>`);N["c"+i].name=t;return s}).join('')+'</div>';rows.push(T.map((_,i)=>"c"+i))}
+ h+=`<div data-one="2"><div class="h2" style="left:96px;top:${y}px">Apps${d(1)}</div>`+FAV.map((n,i)=>circ("a"+i,byName(n)||{n,k:i},96+i*132,796)).join('')+sys("all","all","All apps",96+FAV.length*132,796,88)+'</div>';
+ rows.push([...FAV.map((_,i)=>"a"+i),"all"]);
+ return{h,rows,first:T.length?"c0":FAV.length?"a0":"all",memory:1,ready(){paint($("ck"),HI[S.day]?HI[S.day][2]:"09:00",14)},at(id){const r=find(id)[0]||1;const one=T.length?r:2;document.querySelectorAll("[data-one]").forEach(e=>e.style.visibility=e.dataset.one==one?"visible":"hidden")}}},
+apps(){return({A:gridA,B:listB,C:lineC})[S.v]()},
+settings:()=>list("Settings",[
+ ["tvs","Android settings","Wi-Fi, sound, Bluetooth and more",()=>say("Opens the Android settings. The settings button of the remote does nothing on this TV.")],
+ ["greeting","Greeting",G1.on?greet("evening"):"Off",()=>go("greeting")],
+ ["watching","Continue watching",CW[S.cw],()=>go("watching")],
+ ["homeb","Home button",HB[S.hb],()=>go("homeb")],
+ ...(S.later=="yes"?[["phones","Phones","No phones connected",()=>say("Place for the companion settings. The companion ticket decides them.")]]:[]),
+ ["about","About LilyTV","Version 1.0.0",()=>go("about")]]),
+greeting:()=>list("Greeting",[
+ ["g0","Show a greeting",G1.on?"On":"Off",()=>{G1.on=!G1.on;again()},G1.on],
+ ...(G1.on?[["g1","Household name",G1.name||"None",()=>{ed=null;go("name")}],
+ ["g2","Language",G1.ms?"Bahasa Melayu":"English",()=>{G1.ms=!G1.ms;again()}],
+ ["g3","Special days",DAYS.filter(d=>d.on).length+" of "+DAYS.length+" on",()=>go("days")]]:[])],G1.on?"The greeting and the date use this language.":""),
+days:()=>list("Special days",[["add","Add your own day",OWN.length>=12?"12 is the maximum":"A birthday, an anniversary or another day",()=>{if(OWN.length>=12)return msg("12 is the maximum. Remove a day first");ownEd(-1)}],
+ ...OWN.map((o,i)=>["o"+i,o.t,ownDate(o)+(o.y?", every year":", one time"),()=>{oi2=i;go("own")}])].concat(DAYS.map((d,i)=>["d"+i,d.n,(d.on?(d.moves?"On. ":""):"Off. ")+fmt(d)+(d.shift?" (you changed it)":""),d.moves?()=>dayMenu(i):()=>{d.on=!d.on;again()},d.moves?undefined:d.on]))),
+own:()=>{const o=OWN[oi2]||OWN[0];if(!o)return SC.days();return list("Your own day",[["e0","Greeting",o.t,()=>ownEd(oi2)],["e1","Date",ownDate(o),()=>{pd=[o.d,o.m];pcb=()=>{[o.d,o.m]=pd;go("own","e1")};go("date")}],["e2","Every year",o.y?"On":"Off. Only the next time",()=>{o.y=!o.y;again()},o.y],["e3","Remove","Deletes this day",()=>ask("Remove this day?",o.t,[["Keep it"],["Remove",()=>{OWN.splice(oi2,1);oi2=0;go("days");msg("Removed")}]])]],"The home screen shows this text as you wrote it.")},
+date(){const D=pd[0],M=pd[1],mx=[31,29,31,30,31,30,31,31,30,31,30,31],w2=(v,m)=>(v-1+m)%m+1;pd[0]=Math.min(D,mx[M-1]);const d=pd[0];
+ const col=(id,x,w,v,f,m)=>`<div class="nb" style="left:${x}px;width:${w}px;top:222px">${f(w2(v-1,m))}</div>`+node(id,x,280,w,92,`<i class="dot"></i>${f(v)}`,"pk")+`<div class="nb" style="left:${x}px;width:${w}px;top:394px">${f(w2(v+1,m))}</div>`;
+ const h=`<div class="h1">Which date?</div>`+col("pd",96,200,d,v=>v,mx[M-1])+col("pm",320,360,M,v=>MON[v-1],12)+`<div class="note" style="top:470px">Up and Down change the date. OK saves it.</div>`;N.pd.name="Day "+d;N.pm.name=MON[M-1];N.pd.act=N.pm.act=()=>pcb();
+ return{h,rows:[["pd","pm"]],first:"pd",nav(id,k){if(k=="L"||k=="R")return k=="L"?(id=="pm"?"pd":null):(id=="pd"?"pm":null);const s=k=="U"?-1:1;if(id=="pd")pd[0]=w2(d+s,mx[M-1]);else pd[1]=w2(M+s,12);go("date",id);return id}}},
+watching:()=>list("Continue watching",[
+ S.cw=="perm"?["w0","Allow access","Needs permission",()=>{S.cw="ok";ctl();again();say("Android asks for permission. After Allow, the state is On.")}]:["w0","Show on the home screen",CW[S.cw],()=>{S.cw=S.cw=="off"?"ok":"off";ctl();again()},S.cw!="off"],
+ ...(hidden&&S.cw!="off"&&S.cw!="perm"?[["w1","Show hidden titles again",hidden+" hidden",()=>{hidden=0;again();msg("Hidden titles are back")}]]:[])],"Everyone who uses this TV can see these titles."),
+homeb:()=>list("Home button",S.hb=="full"?[["h0","Home app","LilyTV",()=>say("Opens the Android list of home apps.")]]:[
+ ["h1","Open LilyTV with the Home button",{app:"Off",svc:"On",blocked:"Android blocked this"}[S.hb],()=>S.hb=="svc"?(S.hb="app",ctl(),again()):S.hb=="blocked"?ask("Android blocked this","This TV does not let LilyTV use the Home button. You can still open LilyTV like any other app, or set it up with a computer.",[["OK"]]):ask("Let LilyTV use the Home button?","LilyTV only looks for the Home button. It does not read the screen or record what you type. Android opens its settings, and you turn on LilyTV there.",[["Open Android settings",()=>{S.hb="svc";ctl();again()}],["Not now"]]),S.hb=="svc"],
+ ["h2","Set up with a computer","Replaces the home screen of this TV",()=>ask("Set up with a computer","Follow the steps at github.com/azimamdan/LilyTV. You can undo them later.",[["OK"]])]]),
+about:()=>list("About LilyTV",[
+ ...(S.later=="yes"?[["b0","Updates","Version 1.0.0 is the newest",()=>say("Place for updates. The release ticket decides how they operate.")]]:[]),
+ ["b1","If LilyTV stops working","How to get your TV back",()=>go("help")],
+ ["b2","Licences","Font and open-source software",()=>say("Opens a text page with the licences.")],
+ ["b3","Reset LilyTV","Start again from the beginning",()=>ask("Reset LilyTV?","This clears your favourite apps and LilyTV settings. Your other apps stay as they are.",[["Keep everything"],["Reset LilyTV",()=>say("LilyTV clears its data. The first start opens again.")]])]],"Version 1.0.0"),
+hdmi:()=>list("HDMI inputs",HD.slice(0,S.hdmi).map((q,i)=>["i"+i,q[0],q[1],()=>say(`Opens ${q[0]}.`)])),
+first(){const k=steps()[fi],D=steps(),head=`<div class="h2" style="left:96px;top:54px">Set up LilyTV${D.length>1?D.map((_,i)=>`<u class="${i==fi?"on":""}"></u>`).join(""):""}</div>`;
+ if(k=="apps")return pickApps(head);
+ const q=STEP[k];let y=494,h=head+`<div class="abs" style="left:96px;top:126px">${canvas("art",13,14)}</div><div class="h1" style="top:268px">${q.t}</div><div class="tx" style="top:332px">${q.p}</div>`;
+ h+=btn("yes",q.yes,96,y,480,q.go)+btn("no","Skip",96,y+84,480,next);
+ return{h,rows:[["yes"],["no"]],first:"yes",ready(){const c=$("art").getContext("2d");c.fillStyle="#fff";q.art.forEach((r,y)=>[...r].forEach((o,x)=>{if(o=="#"){c.beginPath();c.arc((x+.5)*14,(y+.5)*14,5.6,0,7);c.fill()}}))}}},
+help(){const L=["After three failed starts, LilyTV shows a simple screen. Choose Try again, Open Settings or Open another launcher.","No simple screen? Hold the microphone button and say: Open Settings. In Apps, open another launcher or uninstall LilyTV.","Nothing happens? Unplug the TV box, plug it in again and repeat step 2.","Still stuck? Use a computer: github.com/azimamdan/LilyTV"];
+ return{h:`<div class="h1">If LilyTV stops working</div>`+L.map((t,i)=>`<div class="st" style="top:${150+i*104}px"><b>${i+1}</b><span>${t}</span></div>`).join('')+btn("k0","Done",96,590,240,()=>back()),rows:[["k0"]],first:"k0"}},
+name(){let h=`<div class="h1">${(ed||HOME_ED).t}</div><div class="fld" id="fv"></div><div class="note" id="pv" style="top:284px"></div><div class="note" style="top:${ed?284:330}px">${(ed||HOME_ED).hint}</div><div class="kb"></div>`;draft=(ed||HOME_ED).get();
+ const K=["1234567890","qwertyuiop","asdfghjkl'","zxcvbnm&,-"],rows=K.map((r,y)=>[...r].map((c,x)=>{const id="k"+y+x;h+=node(id,350+x*102,636+y*78,94,70,esc(c),"ky");N[id].name=c;N[id].ch=c;return id}));
+ [["sp","Space",350,502],["dl","Delete",860,196],["dn","Done",1064,298]].forEach(q=>{h+=node(q[0],q[2],948,q[3],70,q[1],"ky");N[q[0]].name=q[1]});rows.push(["sp","dl","dn"]);
+ return{h,rows,first:"dn",ready(){type()}}}
+};
+const HD=[["HDMI 1","Game console. Connected"],["HDMI 2","Nothing connected"],["HDMI 3","Blu-ray player. Connected"],["HDMI 4","Nothing connected"]];
+// ---------- first start. Only the steps that apply to this TV
+let fi=0,picked=[],naming=0;
+const steps=()=>["name","apps",...(S.who=="none"?[]:["watch"]),...(S.who=="you"?["homeapp"]:[])];
+const STEP={name:{t:"What should LilyTV call your home?",p:"The name shows in the greeting, for example: Good evening, Sam &amp; Robin. It stays on this TV.",yes:"Enter a name",go:()=>{ed=null;naming=1;go("name")},art:["#...#..#.","#...#....","#...#.##.","#####..#.","#...#..#.","#...#..#.","#...#.###"]},
+ watch:{t:"Show what you are watching?",p:"LilyTV can show your films and series from Nuvio on the home screen. Everyone who uses this TV can see these titles. If you skip this, the row stays hidden.",yes:"Show my titles",go:()=>{S.cw="ok";next();say("Android asks: allow LilyTV to read TV listings? After Allow or Don’t allow, the next step opens.")},art:["##.....","####...","######.","#######","######.","####...","##....."]},
+ homeapp:{t:"Open LilyTV with the Home button?",p:"Android asks which home app to use. Choose LilyTV. If you skip this, you open LilyTV like any other app.",yes:"Choose the home app",go:()=>{next();say("Android shows its list of home apps. After the choice, LilyTV continues.")},art:["...#...","..###..",".#####.","#######",".##.##.",".##.##.",".##.##."]}};
+const next=()=>{fi++;if(fi>=steps().length)return finish();go("first")};
+const finish=()=>{FAV=picked.length?[...picked]:auto();fi=0;go("home");say("The home screen opens. The first start does not come back.")};
+const auto=()=>["Films","Series","Music","Videos","Live TV","Photos"];
+function pickApps(head){const C=3,L=[...tv(),...ph()];let y=26,h="",rows=[],lastApp="t0";
+ for(let i=0;i<L.length;i+=C){const r=[];L.slice(i,i+C).forEach((a,j)=>{const id="t"+(i+j),n=picked.indexOf(a.n);h+=node(id,96+j*484,y,444,72,icon(a,72)+(n>=0?`<div class="bd" style="left:44px;right:auto">${n+1}</div>`:"")+`<div class="nm" ${n>=0?'style="color:#fff"':""}><i class="dot"></i><span>${esc(a.n)}</span></div>`);
+  Object.assign(N[id],{name:a.n+(n>=0?", number "+(n+1):""),act(){n>=0?picked.splice(n,1):picked.length<12?picked.push(a.n):msg("The home row has room for 12 apps");const o=off;go("first",id);off=o;set(id)}});r.push(id)});rows.push(r);y+=100}
+ const side=`<div class="abs" style="left:1560px;top:146px;width:264px"></div>`+btn("done",picked.length?"Done":"Skip",1560,146,264,next)+`<div class="abs dim" style="left:1560px;top:226px;font-size:24px;line-height:32px">${picked.length} of 12</div>`;
+ return{h:head+`<div class="h1" style="top:126px">Pick apps for your home screen</div><div class="clip" style="top:196px;bottom:0;width:1540px"><div class="mv" id="mv">${h}</div></div>${side}`,rows,first:"t0",
+  nav(id,d){if(id=="done")return d=="L"?lastApp:null;const[r,i]=find(id);if(d=="R"&&i==rows[r].length-1)return"done";if(d=="L")return rows[r][i-1]||null;if(d=="R")return rows[r][i+1];const q=rows[r+(d=="D"?1:-1)];return q&&q[Math.min(i,q.length-1)]},
+  at(id){if(id=="done")return;lastApp=id;vscroll(id,26,1080-196-54)}}}
+const MON="January,February,March,April,May,June,July,August,September,October,November,December".split(","),OWN0=()=>[{t:"Happy birthday, Mia",d:14,m:5,y:true}];
+let OWN=OWN0(),oi2=0,pd=[1,1],pcb=()=>back(),ed=null;const ownDate=o=>o.d+" "+MON[o.m-1];
+const HOME_ED={t:"Household name",max:24,get:()=>G1.name,hint:"Up to 24 characters. It can be empty.",prev:v=>(G1.ms?"Selamat malam":"Good evening")+(v?", "+v:""),save(v){G1.name=v;if(naming){naming=0;return next()}back()}};
+const ownEd=i=>{ed={t:"What should the greeting say?",max:40,get:()=>i<0?"":OWN[i].t,hint:"Up to 40 characters, for example: Happy birthday, Mia",prev:()=>"",from:i<0?["days","add"]:["own","e0"],save(v){if(!v)return go(...ed.from);if(i>=0){OWN[i].t=v;return go("own","e0")}pd=[1,1];pcb=()=>{OWN.push({t:v,d:pd[0],m:pd[1],y:true});go("days","o"+(OWN.length-1));msg("Saved. It comes back every year")};go("date")}};go("name")};
+let G1={on:true,name:"Sam & Robin",ms:false},hidden=3,draft="";
+const CW={ok:"On",perm:"Needs permission",none:"On. No titles yet",off:"Off",bad:"Titles from Nuvio cannot be read"},HB={full:"Opens LilyTV",app:"Opens the standard home screen",svc:"Opens LilyTV",blocked:"Opens the standard home screen"};
+// official 2027 dates of the Malaysian government. moves = the official date can change
+const DAYS=[["New Year","2027-01-01","Happy New Year","Selamat Tahun Baharu"],["Chinese New Year","2027-02-06","Happy Chinese New Year","Selamat Tahun Baru Cina"],["Hari Raya Aidilfitri","2027-03-10","Selamat Hari Raya Aidilfitri","Selamat Hari Raya Aidilfitri",1],["Hari Raya Aidiladha","2027-05-17","Selamat Hari Raya Aidiladha","Selamat Hari Raya Aidiladha",1],["Merdeka Day","2027-08-31","Happy Merdeka Day","Selamat Hari Merdeka"],["Malaysia Day","2027-09-16","Happy Malaysia Day","Selamat Hari Malaysia"],["Deepavali","2027-10-28","Happy Deepavali","Selamat Hari Deepavali",1],["Christmas","2027-12-25","Merry Christmas","Selamat Hari Krismas"]].map(d=>({n:d[0],date:d[1],en:d[2],ms:d[3],moves:!!d[4],on:true,shift:0}));
+const when=(d,s=d.shift)=>new Date(Date.parse(d.date)+s*864e5);
+const fmt=(d,s)=>when(d,s).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(",","");
+const dayMenu=i=>{const d=DAYS[i],mv=s=>()=>{d.shift=s;d.on=true;again()};const o=[-1,0,1].filter(s=>s!=d.shift).map(s=>[fmt(d,s).replace(/ \d{4}$/,""),mv(s)]);
+ ask(d.n,"The official date can be a day earlier or later. Choose the right day for this year.",[["Keep "+fmt(d).replace(/ \d{4}$/,""),()=>{d.on=true;again()}],...o,[d.on?"Turn off":"Turn on",()=>{d.on=!d.on;again()}]])};
+const HI={morning:["Good morning","Selamat pagi","07:30"],noon:["Good afternoon","Selamat tengah hari","13:10"],afternoon:["Good afternoon","Selamat petang","16:20"],evening:["Good evening","Selamat malam","20:47"]};
+const greet=(k=S.day)=>{if(!G1.on)return"";if(k=="own")return OWN[0]?OWN[0].t:greet("evening");const d=DAYS[k],x=G1.ms?1:0;return(d?(x?d.ms:d.en):HI[k][x])+(G1.name?", "+G1.name:"")};
+const dateText=()=>{const d=S.day=="own"&&OWN[0]?new Date(Date.UTC(2027,OWN[0].m-1,OWN[0].d)):DAYS[S.day]?when(DAYS[S.day]):new Date("2026-12-31"),o={weekday:"long",day:"numeric",month:"long",timeZone:"UTC"};return d.toLocaleDateString(G1.ms?"ms-MY":"en-GB",o).replace(",","")};
+// a list screen: [id, name, state, action, switch]
+function list(t,L,note){const long=L.length>8;let h="",top=long?20:140;const rows=L.map((q,i)=>{h+=node(q[0],64,top+i*100,932,92,`<i class="dot"></i><div class="t">${esc(q[1])}</div><div class="s">${esc(q[2])}</div>`+(q[4]===undefined?"":`<span class="sw ${q[4]?"on":""}"></span>`),"li");Object.assign(N[q[0]],{name:`${q[1]}, ${q[2]}`,act:q[3]});return[q[0]]});
+ if(note)h+=`<div class="note" style="top:${140+L.length*100+28}px">${note}</div>`;h=`<div class="h1">${t}</div>`+(long?`<div class="clip" style="top:120px;bottom:0"><div class="mv" id="mv">${h}</div></div>`:h);return{h,rows,first:L[0][0],at(id){if(long)vscroll(id,20,1080-120-54)}}}
+const btn=(id,t,x,y,w,act)=>{const s=node(id,x,y,w,64,`<i class="dot"></i>${t}`,"bt");Object.assign(N[id],{name:t,act});return s};
+const type=()=>{$("fv").textContent=draft;$("pv").textContent=(ed||HOME_ED).prev(draft.trim())};
+const PAR={own:["days","o0"],date:["days","add"],hdmi:["home","h0"],apps:["home","all"],settings:["home","set"],greeting:["settings","greeting"],watching:["settings","watching"],homeb:["settings","homeb"],about:["settings","about"],name:["greeting","g1"],days:["greeting","g3"],help:["about","b1"]};
+const back=()=>{if(S.scr=="first"){if(!fi)return say("Back on the first step: LilyTV closes if it is a normal app. As the home app, it stays here.");fi--;return go("first")}if(S.scr=="name"&&ed)return go(...ed.from);if(S.scr=="name"&&naming){naming=0;return go("first")}if(S.scr=="own")return go("days","o"+oi2);go(...(PAR[S.scr]||["home"]))},again=()=>go(S.scr,cur);
+// A: the same small circles as on the home screen, all together. The name shows only in focus.
+function gridA(){const C=13,step=156,top=26;let y=top,h='',rows=[];
+ const put=(L,pre)=>{for(let i=0;i<L.length;i+=C){const r=[];L.slice(i,i+C).forEach((a,j)=>{const id=pre+(i+j);h+=circ(id,a,96+j*132,y);r.push(id)});rows.push(r);y+=step}};
+ put(tv(),"t");if(ph().length){y+=8;h+=`<div class="h2 dim" style="left:96px;top:${y}px">Made for phones</div>`;y+=60;put(ph(),"p")}
+ return{h:`<div class="h1">All apps</div><div class="clip" style="top:120px;bottom:0"><div class="mv" id="mv">${h}</div></div>`,rows,first:"t0",name:"Grid",at(id){vscroll(id,26,1080-120-54-60,120)}}}
+// B: three columns with every name.
+function listB(){const C=3,step=100;let y=26,h='',rows=[];
+ const put=(L,pre)=>{for(let i=0;i<L.length;i+=C){const r=[];L.slice(i,i+C).forEach((a,j)=>{const id=pre+(i+j);h+=node(id,96+j*592,y,544,72,icon(a,72)+`<div class="nm"><i class="dot"></i><span>${esc(a.n)}</span></div>`);N[id].app=a;N[id].name=a.n;r.push(id)});rows.push(r);y+=step}};
+ put(tv(),"t");if(ph().length){y+=8;h+=`<div class="h2 dim" style="left:96px;top:${y}px">Made for phones</div>`;y+=60;put(ph(),"p")}
+ return{h:`<div class="h1">All apps</div><div class="clip" style="top:120px;bottom:0"><div class="mv" id="mv">${h}</div></div>`,rows,first:"t0",name:"Names",at(id){vscroll(id,26,1080-120-54,120)}}}
+// C: one row at the bottom, like the home screen. A dot letter shows the place. Up and Down jump to another letter.
+function lineC(){const L=[...tv(),...ph()];let h='';const ids=L.map((a,i)=>{h+=circ("t"+i,a,96+i*132,796);return"t"+i});
+ const g=[];L.forEach((a,i)=>{const k=a.p?"Phone":a.n[0].toUpperCase();if(!g.length||g.at(-1)[0]!=k)g.push([k,i])});
+ return{h:`<div class="h1">All apps</div><div class="abs" style="left:96px;top:126px;height:98px">${canvas("ck",5,14)}</div><div class="abs nw" id="strip" style="left:96px;top:728px;font-size:24px;line-height:36px">${g.map(q=>`<span class="dim" style="display:inline-block;margin-right:28px">${q[0]}</span>`).join('')}</div><div class="mv" id="mv">${h}</div>`,rows:[ids],first:"t0",name:"One row",
+ nav(id,d){const i=+id.slice(1),k=g.findLastIndex(q=>q[1]<=i);if(d=="D")return g[k+1]&&"t"+g[k+1][1];if(d=="U")return i>g[k][1]?"t"+g[k][1]:g[k-1]&&"t"+g[k-1][1]},
+ at(id){const i=+id.slice(1),k=g.findLastIndex(q=>q[1]<=i);paint($("ck"),L[i].n[0].toUpperCase(),14);[...$("strip").children].forEach((e,j)=>{e.style.color=j==k?"#fff":""});hscroll(id)}}}
+let off=0;
+function vscroll(id,lo,hi){const n=N[id];let t=off;if(n.y+n.h+t>hi)t=hi-n.y-n.h;if(n.y+t<lo)t=lo-n.y;if(find(id)[0]==0)t=0;off=t;$("mv").style.transform=`translateY(${t}px)`}
+function hscroll(id){const n=N[id];let t=off;if(n.x+n.w+t>1824)t=1824-n.x-n.w;if(n.x+t<96)t=96-n.x;off=t;$("mv").style.transform=`translateX(${t}px)`}
+// ---------- focus
+const find=id=>{for(let r=0;r<V.rows.length;r++){const i=V.rows[r].indexOf(id);if(i>=0)return[r,i]}return[-1,-1]};
+const mid=id=>N[id].x+N[id].w/2;
+function step(id,d){const s=V.nav&&V.nav(id,d);if(V.nav&&(s||S.scr=="first"||d=="U"||d=="D"))return s;const[r,i]=find(id);if(d=="L"||d=="R"){const t=V.rows[r][i+(d=="R"?1:-1)];if(t)want=mid(t);return t}
+ const R=V.rows[r+(d=="D"?1:-1)];if(!R)return;if(V.memory)return R[Math.min(mem[r+(d=="D"?1:-1)]??0,R.length-1)];
+ const x=want??mid(id);return R.reduce((a,b)=>Math.abs(mid(b)-x)<Math.abs(mid(a)-x)?b:a)}
+const say=m=>{const e=$("say");if(e)e.textContent=m};
+function set(id){if(!id||!N[id])return false;if(cur&&$(cur))$(cur).classList.remove("f");cur=id;const e=$(id);e.classList.add("f");const[r,i]=find(id);mem[r]=i;V.at&&V.at(id);
+ // the name stays inside the safe area
+ const l=e.querySelector(".lb");if(l){const n=N[id],w=l.offsetWidth,ox=S.scr=="apps"&&S.v=="C"?off:0;let x=n.x+n.w/2-w/2;x=Math.max(96-ox,Math.min(x,1824-ox-w));l.style.left=x-n.x+"px"}
+ say(`Focus: ${N[id].name}`);return true}
+function go(name,at){S.scr=name;N={};cur=null;want=null;off=0;if(name!="home")mem={};V=SC[name]();document.querySelectorAll("[data-k=scr]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==name));$("sc").innerHTML=V.h;Object.keys(N).forEach(id=>$(id).onclick=()=>{set(id);ok()});V.ready&&V.ready();set(at)||set(V.first)}
+// ---------- menu, question, message
+let O=null,oi=0,mt;
+function pop(list,html,cls,pos){O=list;oi=0;$("ov").style.display="block";$("ov").innerHTML=`<div class="m ${cls||""}" style="${pos||""}">${html||""}${list.map(q=>`<div class="o"><i></i>${esc(q[0])}</div>`).join('')}</div>`;[...$("ov").querySelectorAll(".o")].forEach((e,i)=>e.onclick=()=>{pick(i);ok()});pick(0)}
+const pick=i=>{const e=$("ov").querySelectorAll(".o");if(!e[i])return;e[oi].classList.remove("f");oi=i;e[i].classList.add("f");say(`Focus: ${O[i][0]}`)};
+const shut=()=>{O=null;$("ov").style.display="none"};
+const msg=t=>{const e=$("msg");e.textContent=t;e.style.display="block";clearTimeout(mt);mt=setTimeout(()=>e.style.display="none",4000);say(t)};
+const ask=(t,p,l)=>pop(l,`<h3>${esc(t)}</h3><p>${esc(p)}</p>`,"dlg");
+function hold(){if(O)return;const n=N[cur];if(!n.app)return say("Hold OK: nothing here.");const a=n.app,b=$(cur).querySelector(".ci").getBoundingClientRect(),t=$("tv").getBoundingClientRect(),z=t.width/1920;
+ const l=S.scr=="home"?[["Open"],["Move"],["Remove from this row",()=>{const i=+cur.slice(1);FAV.splice(i,1);go("home",FAV.length?"a"+Math.min(i,FAV.length-1):"all")}]]
+ :[["Open"],FAV.includes(a.n)?["Remove from home",()=>{FAV=FAV.filter(q=>q!=a.n);msg(`${a.n} is off the home screen`)}]:["Add to home",()=>{if(FAV.length>=12)return ask("The home row is full","It has room for 12 apps. Remove one to add another.",[["OK"]]);FAV.push(a.n);msg(`${a.n} is on the home screen`)}],["App info",()=>say("Opens the Android page for this app: storage, permissions, force stop.")],...(a.s?[]:[["Uninstall",()=>say("Android asks: do you want to uninstall this app? LilyTV removes the icon only after a yes.")]])];
+ let x=(b.right-t.left)/z+36,y=(b.top-t.top)/z;if(x+400>1824)x=(b.left-t.left)/z-436;y=Math.min(y,1026-24-60*l.length);pop(l,"","",`left:${x}px;top:${y}px`)}
+function ok(){if(O){const q=O[oi];shut();if(q[1])q[1]();else say(`OK on "${q[0]}".`);return}
+ if(cur=="all")return go("apps");if(S.scr=="home"&&N[cur].name=="HDMI inputs")return go("hdmi");if(cur=="set")return go("settings");const n=N[cur];if(n.act)return n.act();
+ if(S.scr=="name"){if(cur=="dn")return(ed||HOME_ED).save(draft.trim());const mxl=(ed||HOME_ED).max;if(cur=="dl")draft=draft.slice(0,-1);else if(draft.length<mxl)draft+=cur=="sp"?" ":(ed?/^$/:/(^|\s)$/).test(draft)?n.ch.toUpperCase():n.ch;else return say(mxl+" characters is the maximum.");return type()}say(`OK: opens ${N[cur].name}.`)}
+function key(k){if(k=="M")return hold();if(k=="O")return ok();
+ if(k=="H"){shut();if(S.scr=="first"||naming){naming=0;finish();return say("Home during the first start: the other steps count as Skip. Everything is in Settings.")}return go("home")}
+ if(k=="B"){if(O){shut();return say(`Back: closes it. Focus: ${N[cur].name}`)}return back()}
+ if(O){if(k=="U")pick(oi-1);if(k=="D")pick(oi+1);return}
+ if(!set(step(cur,k)))say(`End. The focus stays on ${N[cur].name}.`)}
+// ---------- controls outside the TV
+const OPT={scr:["Screen",[["home","Home"],["apps","All apps"],["settings","Settings"],["first","First start"]]],who:["First start on",[["you","Your TV"],["nuvio","TV with Nuvio"],["none","TV without Nuvio"]]],hdmi:["HDMI inputs",[[0,"0"],[2,"2"],[4,"4"]]],day:["Today",[["morning","Morning"],["noon","Noon"],["afternoon","Afternoon"],["evening","Evening"],[2,"Aidilfitri"],[1,"Chinese New Year"],[6,"Deepavali"],[4,"Merdeka"],["own","Your own day"]]],cw:["Continue watching",[["ok","Titles"],["none","No titles"],["perm","No permission"],["off","Off"],["bad","Not readable"]]],hb:["Home button",[["full","Your TV"],["app","Other TV"],["svc","Other TV, service on"],["blocked","Other TV, blocked"]]],later:["Places for later",[["no","Hidden"],["yes","Shown"]]]};
+function ctl(){if(!$("ctl"))return;$("ctl").innerHTML=Object.entries(OPT).map(([k,[t,o]])=>`<fieldset><legend>${t}</legend>${o.map(([v,l])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}">${l}</button>`).join('')}</fieldset>`).join('')+`<fieldset><legend>Remote</legend>${[["L","Left"],["U","Up"],["D","Down"],["R","Right"],["O","OK"],["M","Hold OK"],["B","Back"],["H","Home"]].map(([k,t])=>`<button data-r="${k}">${t}</button>`).join('')}</fieldset><div id="say" role="status"></div>`;
+ $("ctl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.k){S[d.k]=isNaN(d.v)?d.v:+d.v;shut();ctl();naming=0;if(d.k=="who"||d.v=="first"){fi=0;picked=[];G1.name=""}else if(!G1.name)G1.name="Sam & Robin";go(d.k=="day"||d.k=="hdmi"?"home":d.k=="who"?"first":S.scr)}if(d.r)key(d.r);$("wrap").focus({preventScroll:true})}}
+const KM={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R",Escape:"B",Backspace:"B",h:"H",Home:"H",m:"M"};let held=0;
+document.addEventListener("keydown",e=>{if(e.target.closest("button,input"))return;if(e.key=="Enter"){e.preventDefault();if(e.repeat&&!held){held=1;key("M")}return}const k=KM[e.key];if(k){e.preventDefault();key(k)}});
+document.addEventListener("keyup",e=>{if(e.target.closest("button,input"))return;if(e.key=="Enter"){if(!held)key("O");held=0}});
+const w=$("wrap"),fit=()=>{const z=w.clientWidth/1920;$("tv").style.transform=`scale(${z})`;w.style.height=1080*z+"px"};
+new URLSearchParams(location.hash.slice(1)).forEach((v,k)=>S[k]=/^\d+$/.test(v)?+v:v);
+if(S.bare){document.head.insertAdjacentHTML("beforeend","<style>#tv *{transition:none!important}</style>");$("ctl").remove();w.style.width="1920px"}else ctl();
+fit();new ResizeObserver(fit).observe(w);seed();if(S.scr=="first")G1.name="";if(S.fi)fi=S.fi;document.fonts.ready.then(()=>{go(S.scr);if(S.keys)for(const k of S.keys)key(k);if(S.test)try{test()}catch(e){document.body.innerHTML="<pre>RESULT ERROR "+esc(e.stack)+"</pre>"}});
+// ---------- remote test: #bare=1&test=1&of=2 runs part 1 of 2
+function test(){const bad=[];let n=0,checks=0;const fault=m=>bad.length<60&&bad.push(m);
+ const rect=e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom].map(Math.round)};
+ const inside=(e,tag)=>{checks++;const[l,t,r,b]=rect(e);if(l<56||r>1864||t<44||b>1036)fault(tag+" outside the safe area "+[l,t,r,b])};
+ const state=tag=>{if(O){const f=$("ov").querySelectorAll(".o.f");if(f.length!=1)fault(tag+" menu focus "+f.length);inside($("ov").querySelector(".m"),tag+" menu");return}
+  const f=document.querySelectorAll("#sc .f");if(f.length!=1||!f[0]||f[0].id!=cur)return fault(tag+" focus count "+f.length);if(S.scr!="name")inside(f[0],tag+" "+cur);const l=f[0].querySelector(".lb");if(l)inside(l,tag+" name "+cur);if(getComputedStyle(f[0]).visibility=="hidden")fault(tag+" hidden focus "+cur)};
+ const scr=["home","apps","settings","greeting","days","watching","homeb","about","help","name","hdmi","first"];
+ const graph=(tag,name,at)=>{go(name,at);const all=Object.keys(N),first=cur,edges={},seen=new Set([first]),q=[first];
+  while(q.length){const a=q.shift();edges[a]=[];for(const d of "LRUD"){want=null;off=0;if(name=="home")mem={0:+S.hdmi>2?1:+S.hdmi};set(a);key(d);n++;state(tag);if(cur!=a)edges[a].push(cur);if(!seen.has(cur)){seen.add(cur);q.push(cur)}}}
+  all.filter(i=>!seen.has(i)).forEach(i=>fault(tag+" not reachable "+i));
+  for(const a of seen){const s2=new Set([a]),w2=[a];while(w2.length)for(const b of edges[w2.shift()]||[])if(!s2.has(b)){s2.add(b);w2.push(b)}if(!s2.has(first))fault(tag+" no path to start from "+a)}
+  for(const a of seen){go(name,a);key("M");n++;if(O){const c=O.length;for(let i=0;i<c+1;i++){key("D");state(tag+" menu "+a);n++}key("B");if(O||S.scr!=name||cur!=a)fault(tag+" Back from the menu of "+a)}}
+  if(name!="first"&&name!="name")for(const a of seen){go(name,a);const p=S.scr;key("O");n++;state(tag+" OK "+a);let i=0;while((S.scr!="home"||O)&&i++<9)key("B");if(S.scr!="home")fault(tag+" Back does not end at home from "+a);G1={on:true,name:"Sam & Robin",ms:false};OWN=OWN0();oi2=0;ed=null;seed()}
+  go(name,at);key("H");if(S.scr!="home"||O)fault(tag+" Home")};
+ const base={cw:"ok",hb:"full",later:"no",hdmi:0,n:54,row:7,who:"you",day:"evening"};let configs=0;const t0=performance.now(),jobs=[];const fresh=o=>{Object.assign(S,base,o);G1={on:true,name:"Sam & Robin",ms:false};hidden=3;fi=0;picked=[];naming=0;ed=null;OWN=OWN0();oi2=0;pd=[31,3];pcb=()=>go("days");seed()};
+ const run=(o,L,off)=>L.forEach(name=>jobs.push(()=>{fresh(o);G1.on=!off;graph(JSON.stringify(o)+" "+name,name)}));
+ for(const c of Object.keys(CW))for(const h of [0,1,2,3,4])for(const r of [0,1,12])run({cw:c,hdmi:h,row:r},["home"]);
+ for(const k of [15,18,54,90])run({n:k},["apps"]);
+ for(const c of Object.keys(CW))run({cw:c},["watching","settings"]);for(const h of Object.keys(HB))run({hb:h},["homeb","settings"]);
+ for(const l of ["no","yes"])run({later:l},["settings","about","help","greeting","days","name","own"]);run({},["greeting","settings"],1);run({hdmi:4},["hdmi"]);run({hdmi:3},["hdmi"]);
+ for(const w2 of ["you","nuvio","none"])for(const k of [18,54,90]){S.who=w2;for(let i=0;i<steps().length;i++)jobs.push(()=>{fresh({who:w2,n:k});fi=i;const g0=go;
+   // finish() clears the step, so set it again before each go
+   go=(a,b)=>{if(a=="first"&&S.scr!="first")fi=i;return g0(a,b)};try{graph(w2+" "+k+" step "+(i+1),"first")}finally{go=g0}})}
+ // free walk: random buttons through all screens
+ const vis={};let walked=0;for(let sd=1;sd<=4;sd++)jobs.push(()=>{let r=20261231*sd%2147483647;const rnd=()=>(r=r*16807%2147483647)/2147483647;fresh({hdmi:4,later:"yes"});go("first");let last;
+  for(let i=0;i<7500;i++){const k="LRUDLRUDDDOOOMBH"[Math.floor(rnd()*(i%97?15:16))];last=S.scr+"/"+cur+"/"+k;try{key(k)}catch(e){fault("error "+last+" "+e.message);shut();go("home")}vis[S.scr]=(vis[S.scr]||0)+1;state("walk "+last);if(i%2000==1999){shut();fi=0;picked=[];go("first")}if(!G1.on&&i%500==0)G1.on=true;walked++}});
+ jobs.forEach((j,i)=>{if(i%(S.of||1)==S.test-1){configs++;j()}});
+ document.body.innerHTML="<pre>RESULT part="+S.test+"/"+(S.of||1)+" jobs="+configs+"/"+jobs.length+" ms="+Math.round(performance.now()-t0)+" moves="+n+" walk="+walked+" checks="+checks+" faults="+bad.length+"\n"+JSON.stringify(vis)+"\n"+bad.join("\n")+"</pre>"}
+</script></body></html>
