@@ -1,0 +1,25 @@
+// PROTOTYPE. TV(el,{scr,n,...}) draws the two TV screens of the companion in el
+const PHN=[["Robin’s phone","Used today"],["Sam’s iPhone","Used yesterday"],["Kitchen tablet","Used 12 December"],["Mia’s phone","Used 3 December"],["Guest phone","Used 20 November"],["Old iPhone","Used 14 August"]];
+function TV(el,o={}){const S={scr:"phones",n:3,on:true,name:"Robin’s phone",...o};S.L=S.L||PHN.slice(0,S.n).map(x=>[...x]);
+ el.classList.add("tvw");el.innerHTML='<div class="tv"></div>';const r=el.firstChild,fit=()=>r.style.transform=`scale(${el.clientWidth/1920})`;new ResizeObserver(fit).observe(el);fit();
+ let I=[],cur=0,tm,msg="",dlg=null;const D='<i class="dot"></i>';
+ const it=(cls,y,h,act,name)=>{I.push({act,name});return`<div class="i ${cls}" data-k="${I.length-1}" style="${y==null?"":`top:${y}px`}">${h}</div>`};
+ const dots=(s,y)=>`<div class="a" style="left:96px;top:${y}px;height:98px">${dotText(s).replace("<svg",'<svg style="height:98px;width:auto"')}</div>`;
+ const V={
+ phones(){const full=S.L.length>=6,L=[];
+  if(S.L.length)L.push(["Let phones connect",S.on?"On":"Off. Paired phones cannot connect",()=>{S.on=!S.on;draw()},S.on]);
+  if(S.on&&!full||!S.L.length)L.push(["Add a phone",S.L.length?"":"Open apps, find films and change the home screen",()=>{S.on=true;go("add")}]);
+  S.L.forEach((p,i)=>L.push([p[0],p[1],()=>ask(`Remove ${p[0]}?`,"It can no longer use this TV. To use it again, add it again.",[["Keep it"],["Remove",()=>{S.L.splice(i,1);cur=Math.min(cur,S.L.length+1);say(p[0]+" is removed");o.removed?.(p[0])}]])]));
+  if(S.L.length>1)L.push(["Remove all phones","",()=>ask("Remove all phones?","No phone can use this TV until you add it again.",[["Keep them"],["Remove all",()=>{S.L=[];cur=0;say("All phones are removed");o.removed?.()}]])]);
+  return`<div class="h1" style="top:54px">Phones</div>`+L.map((q,i)=>it("l"+(q[1]?"":" one"),140+i*100,`${D}<b>${esc(q[0])}</b>${q[1]?`<span>${esc(q[1])}</span>`:""}${q[3]===undefined?"":`<i class="k ${q[3]?"on":""}"></i>`}`,q[2],q[0])).join("")+`<div class="n" style="top:${140+L.length*100+28}px">${full?"6 is the maximum. Remove a phone to add another.":S.L.length?"If phones often lose this TV, give it a fixed address in your router.":"Only phones in your home Wi-Fi can connect."}</div>`},
+ add(){return`<div class="h1" style="top:54px">Add a phone</div>`+["Connect the phone to the same Wi-Fi as this TV.","Open the camera and point it at the code.","Open the link that the phone shows."].map((t,i)=>`<div class="st" style="top:${170+i*96}px"><b>${i+1}</b><span>${t}</span></div>`).join("")+`<div class="n" style="top:474px;width:800px">The code works for one phone and for 2 minutes.</div>`+it("b",846,D+"Cancel",back,"Cancel")
+  +`<div class="qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code">${QR.flatMap((r,y)=>[...r.matchAll(/1+/g)].map(m=>`<path d="M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z"/>`)).join("")}</svg></div>`},
+ old(){return`<div class="h1" style="top:54px">Add a phone</div><div class="h1" style="top:268px">This code is too old</div><div class="p" style="top:332px">A code works for 2 minutes. Get a new code when the phone is ready.</div>`+it("b",494,D+"New code",()=>go("add"),"New code")+it("b",578,D+"Cancel",back,"Cancel")},
+ allow(){return`<div class="h2">Add a phone</div>${dots("47",126)}<div class="h1" style="top:268px">Allow this phone?</div><div class="p" style="top:332px">${esc(S.name)} wants to connect. Choose Allow only if the phone shows the same number.</div>`+it("b",494,D+"Don’t allow",()=>{go("phones");o.answer?.(false)},"Don’t allow")+it("b",578,D+"Allow",()=>{S.L.unshift([S.name,"Used today"]);S.L.length=Math.min(6,S.L.length);go("phones");say(S.name+" is connected");o.answer?.(true)},"Allow")}};
+ const draw=()=>{I=[];let h=V[S.scr]();if(dlg){I=[];h+=`<div class="dm"></div><div class="dg"><h3>${esc(dlg.t)}</h3><p>${esc(dlg.p)}</p>${dlg.b.map(([l,f])=>it("",null,D+esc(l),()=>{const c=dlg.was;dlg=null;cur=c;f?.();draw()},l)).join("")}</div>`}
+  r.innerHTML=h+(msg?`<div class="ms">${esc(msg)}</div>`:"");cur=Math.max(0,Math.min(cur,I.length-1));r.querySelector(`${dlg?".dg ":""}[data-k="${cur}"]`)?.classList.add("f");el.dataset.focus=I[cur]?.name};
+ const go=(s,k=0)=>{S.scr=s;cur=k;dlg=null;draw()},say=t=>{msg=t;draw();clearTimeout(tm);tm=setTimeout(()=>{msg="";draw()},4000)},ask=(t,p,b)=>{dlg={t,p,b,was:cur};cur=0;draw()};
+ const back=()=>{if(dlg){cur=dlg.was;dlg=null;return draw()}if(S.scr!="phones"){const w=S.scr;go("phones",S.L.length&&S.L.length<6?1:0);o.closed?.(w)}};
+ el.onclick=e=>{const k=e.target.closest(dlg?".dg [data-k]":"[data-k]");if(k){cur=+k.dataset.k;I[cur].act?.()}};
+ el.onkeydown=e=>{const k=e.key;if(k=="ArrowDown"||k=="ArrowUp"){cur=Math.max(0,Math.min(I.length-1,cur+(k=="ArrowDown"?1:-1)));draw()}else if(k=="Enter")I[cur]?.act?.();else if(k=="Escape")back();else return;e.preventDefault()};
+ draw();return{S,go,draw,el,ask,key:k=>el.onkeydown({key:k,preventDefault(){}}),names:()=>I.map(i=>i.name)}}

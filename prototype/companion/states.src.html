@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LilyTV companion: all screens</title>
+<style>@@CSS@@
+body{margin:0;font-family:Atk,system-ui,sans-serif}h2.h{font:500 17px/24px Atk,system-ui;margin:28px 0 12px}h2.h:first-child{margin-top:0}
+.all{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 14px}.all>div{min-width:0;overflow:clip}.all>div>p{margin:8px 0 0;font-size:14px;line-height:18px;text-align:center}
+.sc{transform-origin:0 0;padding:8px;width:406px;height:860px;box-sizing:border-box}</style></head><body>
+<script>@@JS@@
+const SETS=[["Use it",[["Home","main"],["Apps","apps"],["Find a film","films",{q:"lan",sel:"f0"}],["With the keyboard","films",{q:"pap",kb:1}]]],
+["Change the home screen",[["Sort and remove","edit",{sel:"Series"}],["Add an app","add"],["Greeting","greeting"],["Special days","days"],["Your own day","own"],["Household name","name",{kb:1}],["Continue watching","watching"],["Home screen is full","main",{n:12}]]],
+["Connect a phone",[["After the scan","pair"],["Compare the number","number"],["Connected, iPhone","done"],["Connected, Android","done",{os:"Android",kind:"chrome"}]]],
+["When something is wrong",[["Not connected","unpaired"],["Code too old","old"],["Not allowed on the TV","refused"],["Phone removed","removed"],["TV not found","lost"],["No internet for the search","films",{q:"lan",net:0}],["Nothing found","films",{q:"zebra"}],["Nuvio not installed: no Films","main",{nuvio:0}]]]];
+for(const[t,L]of SETS){const h=document.createElement("h2");h.className="h";h.textContent=t;const g=document.createElement("div");g.className="all";document.body.append(h,g);
+ for(const[c,scr,x={}]of L){const d=document.createElement("div");d.innerHTML=`<div class="sc" inert><div></div></div><p>${c}</p>`;g.append(d);const M=mkM();if(x.n)M.home=APPS.slice(0,x.n).map(a=>a.n);if(x.net===0)M.net=false;if(x.nuvio===0)M.nuvio=false;Frame(d.querySelector(".sc>div"),{v:"A",still:1,scr,M,...x})}}
+const fit=()=>{for(const e of document.querySelectorAll(".sc")){const s=e.parentNode.clientWidth/406;e.style.transform=`scale(${s})`;e.style.marginBottom=860*(s-1)+"px"}};fit();addEventListener("resize",fit);
+</script></body></html>

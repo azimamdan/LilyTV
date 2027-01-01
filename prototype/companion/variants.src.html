@@ -3,7 +3,7 @@
 body{margin:0;font-family:Atk,system-ui,sans-serif}
 .tabs{display:flex;gap:8px;margin:0 0 16px}.tabs button{font:500 15px/20px Atk,system-ui;flex:1;min-height:48px;padding:6px 8px;border:1px solid var(--border,#888);border-radius:8px;background:none;color:var(--foreground,inherit);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--foreground,#111);color:var(--background,#fff)}.tabs button:focus-visible{outline:3px solid var(--ring,#36f);outline-offset:2px}
-.all{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.all>div{position:relative;overflow:hidden}.all>div>p{margin:8px 0 0;font-size:14px;line-height:20px;text-align:center}
+.all{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.all>div{position:relative;overflow:clip}.all>div>p{margin:8px 0 0;font-size:14px;line-height:20px;text-align:center}
 .sc{transform-origin:0 0;padding:8px;width:406px;box-sizing:border-box}.one{display:flex;justify-content:center;margin-top:8px}.one .sc{flex:none}
 h2{font:500 17px/24px Atk,system-ui;margin:28px 0 12px}</style></head><body>
 <div class="all" id="all"></div><h2>Try one</h2><div class="tabs" id="t"></div><div class="one" id="one"></div>

@@ -102,7 +102,7 @@ function Phone(el,o={}){
   sel:x=>{S.sel=S.sel==x?null:x;res();body.querySelector(`[data-x="${x}"]`)?.focus({preventScroll:true})},
   pick:x=>{S.sel=S.sel==x?null:x;draw(["pick",x]);body.querySelector(".acts")?.scrollIntoView({block:"nearest"})},
   up:x=>{mv(x,-1);draw([M.home[0]==x?"down":"up",x])},down:x=>{mv(x,1);draw([M.home.at(-1)==x?"up":"down",x])},
-  rm:x=>{const h=[...M.home];M.home=M.home.filter(n=>n!=x);S.sel=null;draw();msg(`${x} removed`,()=>{M.home=h;draw()})},undo:()=>{const u=S.undo;msgE.innerHTML="";u?.()},
+  rm:x=>{const h=[...M.home];i=h.indexOf(x);M.home=h.filter(n=>n!=x);S.sel=null;const nx=M.home[Math.min(i,M.home.length-1)];draw(nx?["pick",nx]:["go","add"]);msg(`${x} removed`,()=>{M.home=h;draw(["pick",x])})},undo:()=>{const u=S.undo;msgE.innerHTML="";u?.()},
   tog:x=>{const i=M.home.indexOf(x);if(i>=0)M.home.splice(i,1);else if(M.home.length>=12)return msg("It has room for 12 apps. Remove one to add another.");else M.home.push(x);draw(["tog",x])},
   gr:()=>{M.greet=!M.greet;draw(["gr",""])},lang:()=>{M.ms=!M.ms;draw(["lang",""])},cw:()=>{M.cw=!M.cw;draw(["cw",""])},unhide:()=>{M.hidden=0;draw();msg("Hidden titles are back on the TV")},
   savename:()=>{M.name=nameOk();back();msg("Saved")},dayt:x=>{M.days[x].on=!M.days[x].on;draw(["dayt",x])},
