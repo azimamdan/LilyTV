@@ -1,6 +1,6 @@
 # LilyTV specification
 
-**Status: proposed. Not approved yet.**
+**Status: approved by the owner on 2027-01-01.** Nothing is built yet.
 
 This file says what we build, in which order, and how we know that it is good. It covers three things:
 
