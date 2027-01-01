@@ -2,7 +2,7 @@
 
 The single source for how LilyTV looks, moves and speaks. Read it before you add or change a screen, a component, a widget or text in the app. If a new decision changes a rule, change the rule here in the same pull request.
 
-Reasons and images are in the tickets: [home screen](https://github.com/azimamdan/LilyTV/issues/14), [all apps, settings and first start](https://github.com/azimamdan/LilyTV/issues/20), [Home button and safe screen](https://github.com/azimamdan/LilyTV/issues/12), ["Continue watching"](https://github.com/azimamdan/LilyTV/issues/11), [technology and limits](https://github.com/azimamdan/LilyTV/issues/13), [releases and updates](https://github.com/azimamdan/LilyTV/issues/15), [phone companion](https://github.com/azimamdan/LilyTV/issues/17).
+What we build and in which order is in the [specification](docs/spec.md). Reasons and images are in the tickets: [home screen](https://github.com/azimamdan/LilyTV/issues/14), [all apps, settings and first start](https://github.com/azimamdan/LilyTV/issues/20), [Home button and safe screen](https://github.com/azimamdan/LilyTV/issues/12), ["Continue watching"](https://github.com/azimamdan/LilyTV/issues/11), [technology and limits](https://github.com/azimamdan/LilyTV/issues/13), [releases and updates](https://github.com/azimamdan/LilyTV/issues/15), [phone companion](https://github.com/azimamdan/LilyTV/issues/17).
 
 **[untested]** marks what nobody has seen or tried on the TV. On a heading, it covers the full section. The owner checked still images of the home screen on an onn. 4K Pro: its sizes, colours, tiles and text. All other results come from an HTML prototype in Chrome. When a TV test passes, remove the mark.
 
@@ -151,6 +151,7 @@ One line in Title style. A special day comes before the time of day: the person'
 | Special day | "Selamat Hari Raya Aidilfitri, Sam & Robin" |
 | Own day | The text of the person, with no name added |
 | Off | Nothing. The clock and the date move up |
+| The time of the TV is wrong | No greeting, clock or date. When it is wrong: [specification](docs/spec.md), "No network" |
 
 | From | English | Malay |
 |---|---|---|
@@ -176,6 +177,7 @@ Row name in Body 500, then one 5 dp dot for each row: white for the row on the s
 | Normal | Grey image, title in Label 500, episode in Small |
 | Focus | See Focus |
 | Progress | Bar at the bottom edge: 2.5 dp, white on `track`, with a 2 dp black line above. Only if there is progress |
+| Titles from two or more apps | The app name after the episode, in Small: "S1 E1 · Nuvio". A film shows only the app name |
 | No image, or loading | `tile` colour with the title in 14 / 17 sp |
 
 ### App circle
@@ -186,6 +188,8 @@ Row name in Body 500, then one 5 dp dot for each row: white for the row on the s
 | No usable icon | First letter in dots on `tile` |
 | Move | Dashed ring. Left and Right move it, OK ends, Back cancels |
 | Picked (first start) | White 18 dp badge with its number, name in white |
+
+Menu on the home screen: "Open", "Move", "Remove from home". Menu in "All apps": "Open", "Add to home" or "Remove from home", "App info", "Uninstall".
 
 "All apps" uses circles of 36 dp with the name to the right, in three columns 296 dp apart and lines 50 dp apart. **[untested]**
 
@@ -232,7 +236,7 @@ From the top: "Set up LilyTV" with one dot for each step (y 27), a symbol in lar
 
 - The explanation says what occurs, and what occurs after "Skip". A permission step comes before the Android question.
 - Show only the steps that apply to this TV. Save each step.
-- "Let LilyTV update itself?" comes after "Pick apps for your home screen", on each TV. The setup thus has three to five steps. Explanation: "Updates install while the TV is in standby. Android will ask you to allow LilyTV to install apps. If you skip this, you can allow it later in Settings." Buttons: "Allow" and "Skip".
+- "Let LilyTV update itself?" comes after "Pick apps for your home screen", on each TV. The setup thus has three to five steps. Explanation: "Updates install while the TV is in standby. Android will ask you to allow LilyTV to install apps. If you skip this, you can allow it later in Settings." Buttons: "Allow" and "Skip". On Android 10 and 11, the first two sentences are: "LilyTV looks for updates each day. Android asks you before each install, and it will first ask you to allow LilyTV to install apps."
 - After the last step, the home screen opens.
 
 ### Message **[untested]**
@@ -242,6 +246,8 @@ One line on `tile`, at the lower left inside the safe area, for 4 seconds. It ne
 ### Safe screen **[untested]**
 
 The one screen outside this design system. It uses standard Android Views and the system font, black, with no images, no custom font and no shared drawing code, because it must open when the rest fails. Title 32 sp, text 18 sp, five buttons of 450 × 42 dp with a line, white with black text in focus. Back and Home stay on it. The texts are in the [home screen ticket](https://github.com/azimamdan/LilyTV/issues/14).
+
+The question for "Reset LilyTV" is: "This clears your home row and the LilyTV settings. Your other apps stay as they are." "Open another launcher" does not show if the TV has no other launcher.
 
 The fifth button is "Check for update", directly after "Try again". It starts the separate update part of LilyTV, because the safe screen itself uses no network. The owner saw this screen with four buttons, so check that five fit inside the safe area.
 
@@ -273,16 +279,18 @@ A list page in "Settings", for the [companion](#phone-companion). It comes with 
 | "Remove all phones" | From two phones. Asks with "Keep them", then "Remove all" |
 
 - Note: "If phones often lose this TV, give it a fixed address in your router." With 6 phones: "6 is the maximum. Remove a phone to add another." Without a phone: "Only phones in your home Wi-Fi can connect."
+- If the connection cannot start, the state of "Let phones connect" is "Could not start. Restart the TV."
 - First focus: the first item.
 
 ### Add a phone **[untested]**
 
-One screen with three states. Back and "Cancel" end the pairing and go to "Phones".
+One screen with four states. Back and "Cancel" end the pairing and go to "Phones".
 
 | State | Shows | First focus |
 |---|---|---|
 | Code | Title, three numbered steps (y 85, 48 dp apart), "The code works for one phone and for 2 minutes." Button "Cancel" at y 423. QR code at the right | "Cancel" |
 | Too old | The code disappears. "This code is too old" in the form of a first-start step, with "New code" and "Cancel" | "New code" |
+| No network | "This TV is not in a network" in the form of a first-start step, with "Connect the TV to your home Wi-Fi first." Buttons "Open Android settings" and "Cancel" | "Open Android settings" |
 | Approval | The form of a first-start step. The two-digit number in large dots, "Allow this phone?", the name of the phone, and "Choose Allow only if the phone shows the same number." Buttons "Don't allow", "Allow" | "Don't allow" |
 
 After "Allow", "Phones" opens with the message "Robin's phone is connected". No answer in 2 minutes is the same as "Don't allow".
