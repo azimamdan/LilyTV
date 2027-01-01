@@ -2,7 +2,7 @@
 
 The single source for how LilyTV looks, moves and speaks. Read it before you add or change a screen, a component, a widget or text in the app. If a new decision changes a rule, change the rule here in the same pull request.
 
-Reasons and images are in the tickets: [home screen](https://github.com/azimamdan/LilyTV/issues/14), [all apps, settings and first start](https://github.com/azimamdan/LilyTV/issues/20), [Home button and safe screen](https://github.com/azimamdan/LilyTV/issues/12), ["Continue watching"](https://github.com/azimamdan/LilyTV/issues/11), [technology and limits](https://github.com/azimamdan/LilyTV/issues/13), [releases and updates](https://github.com/azimamdan/LilyTV/issues/15).
+Reasons and images are in the tickets: [home screen](https://github.com/azimamdan/LilyTV/issues/14), [all apps, settings and first start](https://github.com/azimamdan/LilyTV/issues/20), [Home button and safe screen](https://github.com/azimamdan/LilyTV/issues/12), ["Continue watching"](https://github.com/azimamdan/LilyTV/issues/11), [technology and limits](https://github.com/azimamdan/LilyTV/issues/13), [releases and updates](https://github.com/azimamdan/LilyTV/issues/15), [phone companion](https://github.com/azimamdan/LilyTV/issues/17).
 
 **[untested]** marks what nobody has seen or tried on the TV. On a heading, it covers the full section. The owner checked still images of the home screen on an onn. 4K Pro: its sizes, colours, tiles and text. All other results come from an HTML prototype in Chrome. When a TV test passes, remove the mark.
 
@@ -28,7 +28,7 @@ All sizes are in dp and sp on a screen of 960 × 540 dp. The prototypes use 1920
 | Exceptions to the safe area | The focus bar of a list item starts at x = 32 dp. A row or a list can continue past the right or bottom edge. An item in focus is always fully inside |
 | Screen title | x 48, y 27 dp |
 | First content below a title | y 70 dp (list) or 73 dp (app list) |
-| Free side | Lists and questions use the left half. The right half stays empty |
+| Free side | Lists and questions use the left half. The right half stays empty. Exception: the QR code of "Add a phone" |
 | Radius | Circle for apps and symbols, 5 dp tiles, 6 dp list items, buttons and menu options, 10 dp panels |
 
 ### Home screen grid
@@ -261,6 +261,41 @@ The first item in "About LilyTV". It is a list page like the other settings. An 
 - On the home screen, the only sign is the name of the Settings circle in focus: "Settings, update ready". It shows only if an update is ready and the person must act.
 - First focus: "Install now", "Allow updates" or "Check now", in this order. Back goes to "About LilyTV".
 
+### Phones **[untested]**
+
+A list page in "Settings", for the [companion](#phone-companion). It comes with version 1.1. Until then, "Settings" does not show it. The item in "Settings" shows "3 phones", "No phones" or "Off".
+
+| Item | State or action |
+|---|---|
+| "Let phones connect" | Switch. Off: "Off. Paired phones cannot connect". It does not show without a phone |
+| "Add a phone" | Opens the code. It does not show if the switch is off or there are 6 phones |
+| One item for each phone, last use first | "Used today", "Used yesterday", "Used 12 December". OK asks "Remove Robin's phone?" with "Keep it", then "Remove" |
+| "Remove all phones" | From two phones. Asks with "Keep them", then "Remove all" |
+
+- Note: "If phones often lose this TV, give it a fixed address in your router." With 6 phones: "6 is the maximum. Remove a phone to add another." Without a phone: "Only phones in your home Wi-Fi can connect."
+- First focus: the first item.
+
+### Add a phone **[untested]**
+
+One screen with three states. Back and "Cancel" end the pairing and go to "Phones".
+
+| State | Shows | First focus |
+|---|---|---|
+| Code | Title, three numbered steps (y 85, 48 dp apart), "The code works for one phone and for 2 minutes." Button "Cancel" at y 423. QR code at the right | "Cancel" |
+| Too old | The code disappears. "This code is too old" in the form of a first-start step, with "New code" and "Cancel" | "New code" |
+| Approval | The form of a first-start step. The two-digit number in large dots, "Allow this phone?", the name of the phone, and "Choose Allow only if the phone shows the same number." Buttons "Don't allow", "Allow" | "Don't allow" |
+
+After "Allow", "Phones" opens with the message "Robin's phone is connected". No answer in 2 minutes is the same as "Don't allow".
+
+**QR code**
+
+- White field of 370 × 370 dp at x 542, y 85. Black square modules of 10 dp, and an empty edge of 4 modules on each side.
+- Version 3, level L, 29 modules. The address must stay at 53 characters or fewer. A longer one needs smaller modules.
+- No dots, no logo, no grey and no rounded corners in the code. It is a tool, not decoration.
+- No countdown. The person sees one change only, when the code is too old.
+
+A computer read this code from simulated camera pictures, with blur, noise and a view from the side, down to a field 100 pixels wide. No phone has read it from a TV.
+
 ## Text in the app
 
 Write for a household, not for a technician.
@@ -306,8 +341,87 @@ Write for a household, not for a technician.
 - Use text smaller than 12 sp.
 - Copy the look of Nothing, Google TV or another launcher.
 
-## Phone companion
+## Phone companion **[untested]** on a real phone
 
-The companion is not designed yet. It shares the principles, colours, font, dot patterns, the use of red for the one current item, the text rules and the words above. TV sizes, the remote rules and the safe area do not apply to a phone, where controls need a touch area of at least 44 × 44 px.
+The page that the TV serves to a paired phone, from version 1.1. What it can do is in the [companion ticket](https://github.com/azimamdan/LilyTV/issues/16). Images and the prototype are in the [look ticket](https://github.com/azimamdan/LilyTV/issues/17).
 
-[Select the look of the companion](https://github.com/azimamdan/LilyTV/issues/17) adds its rules here.
+It shares the principles, colours, font, dot patterns and words above. TV sizes, the remote rules and the safe area do not apply.
+
+### Layout
+
+- One column, 24 px at the sides, for widths from 320 px. It never scrolls sideways.
+- All sizes in `rem`, so the text size of the phone applies. At 200%, text wraps and buttons go to the next line. No text has a fixed height.
+- The bottom bar and the main button stay above the browser bar, the home line and the keyboard. Use the safe-area values of the browser.
+- Each control has a touch area of 44 × 44 px or more.
+
+| Style | Size / line in px at 100% | Use |
+|---|---|---|
+| Title | 24 / 30, weight 500 | One title on each page |
+| Field | 20 / 28 | Text that the person types. Never below 16 px, because iPhones zoom in |
+| Body | 17 / 24, names 500 | Lists, buttons, explanations |
+| Small | 14 / 20 | State, notes |
+| Label | 13 / 17 | Names in the app grid and the bottom bar |
+
+### Components
+
+| Component | Rule |
+|---|---|
+| Picture of the TV | 16:9 with a 1 px `track` edge: greeting, clock and home apps. It changes with each edit. It has no "Continue watching" titles |
+| App grid | The home apps, four in a line, circle 52 px, name below it in two lines at most. A press opens the app on the TV |
+| List item | 60 px high. While pressed or selected: white bar, black text, red dot, as on the TV. App icons are grey until then |
+| Button | 50 px high, `track` edge. One button on a page can be white: the main action |
+| Field | White line below, red text cursor, a label above it that always shows |
+| Bottom bar | "Home", "Apps", "Films", 60 px high. The red dot shows the current one. It shows only on these three pages |
+| Message | Like the TV, above the bottom bar. 4 seconds, or 8 with "Undo" |
+| Question | A panel at the bottom with the safe answer first |
+| Keyboard focus | White ring 3 px, 3 px away. After a change or a removal, the focus goes to the nearest item |
+
+Red is the current place or the text cursor, and nothing else. An error has text and no colour.
+
+### Pages
+
+| Page | Content |
+|---|---|
+| Home | Picture of the TV, app grid, "Edit home screen", then free space and version in Small, or "Update ready. Install it on the TV." |
+| Apps | Search field, then all apps from A to Z. "Made for phones" comes last |
+| Films | Search field and a text list with name, form and year. A press opens the description and "Open in Nuvio on the TV" at the same place |
+| Home screen | Picture of the TV, home apps, "Add an app", "Greeting", "Continue watching" |
+
+- **Sort:** a press on an app shows "Up", "Down" and "Remove". Drag at the handle is an extra way, never the only one.
+- **Maximum:** the page shows "7 of 12". At 12: "It has room for 12 apps. Remove one to add another."
+- **Edit:** the TV changes immediately, without "Save". Text fields have "Save".
+- **Private:** the page says "This phone never shows them" about "Continue watching" titles. It can show their number.
+- Do not show remote control, photos or other features that do not operate yet.
+
+### Pairing and faults
+
+Each state is one page: symbol in dots (number: 126 px high), title, what to do, and a button only if it can do something.
+
+| State | Title | What to do |
+|---|---|---|
+| After the scan | "Connect this phone to the TV?" | Name of the phone, "Ask the TV" |
+| Compare | "Does the TV show this number?" | "If it is the same, choose Allow on the TV." "Cancel" |
+| Connected | "This phone is connected" | Put the page on the home screen of the phone, with the steps for iPhone or Android |
+| Not paired | "This phone is not connected" | Settings, Phones, Add a phone |
+| Code too old or used | "This code is too old" | Select "New code" on the TV |
+| Not allowed | "The TV did not allow this phone" | Select "Add a phone" and scan the new code |
+| Removed | "This phone was removed" | The same path as "Not paired" |
+| TV not found | "The TV does not answer" | Turn on the TV, check the Wi-Fi, "Try again". Then: connect the phone again |
+| No internet for the search | "The TV has no internet" | On "Films", below the field. "Try again". The other pages operate |
+| Nothing found | "Nothing found" | Check the spelling, or type one word |
+| No Nuvio | | "Films" is not in the bottom bar |
+
+"TV not found" shows only if the page is already open. Otherwise, the browser shows its own error, and LilyTV cannot change it.
+
+### TMDB
+
+- At the end of "Films": the official logo in white, 11 px high, then "This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." and "The TV sends the words you type to TMDB." The same logo and notice are in "Licences".
+- The text comes from the [API terms](https://www.themoviedb.org/api-terms-of-use), and the logo rules from the [logo page](https://www.themoviedb.org/about/logos-attribution). Read on 2027-01-01. Read them again before the build of 1.1.
+- Do not change the shape, direction or proportions of the logo. It stays smaller than the page title.
+- No posters in version 1.1. Names, forms and years are sufficient and stay quiet.
+
+### Screen reader
+
+- One main heading on each page. It gets the focus when the page opens.
+- The picture of the TV is one image with one description. Dots have a text, for example "4 7".
+- Messages are announced. Switches, open items and the current page tell their state.
