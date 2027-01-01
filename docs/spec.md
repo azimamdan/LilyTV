@@ -274,7 +274,7 @@ Median of 10 for time, of 5 for memory, with a release build that `dumpsys packa
 | T16 Home role | 5 | 50 Home presses from five different apps, 10 restarts and 10 standbys, one of them for a night: each one ends at LilyTV | A, P |
 | T17 Safe screen | 5 | It opens after three failed starts, also after a restart. All buttons show inside the safe area and operate | P |
 | T18 Recovery steps | 5 | Each step in section 6 brings back another launcher or Android settings. Step 5 also operates with LilyTV stopped | A, P |
-| T19 Other functions | 5 | Play Store, one voice question, the phone remote, the volume buttons, and one Cast that plays to the end | P |
+| T19 Other functions | 5 | Play Store, one voice question, the phone remote, the volume buttons, and one Cast that plays to the end, from an app other than YouTube. Cast from the YouTube phone app is not required on the TV | P |
 | T20 Update | 6 | LilyTV Test updates itself in standby as the home app, without a question, keeps the settings, and shows `speed-profile`. Also the second install of the same version | A |
 | T21 Bad update | 6 | After a version that fails, the update part finds and installs the correction. A cut of the power during an install leaves a version that starts | A, P |
 | T22 HDMI inputs | Later | The list, the names and the opening are correct on a real television. No tester is available now. This does not stop version 1 | P |
