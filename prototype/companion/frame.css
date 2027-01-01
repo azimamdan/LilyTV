@@ -1,0 +1,5 @@
+.fr{position:relative;display:flex;flex-direction:column;background:#000;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px #555,0 0 0 7px #2b2b2b;flex:none}
+.fr .ap{flex:1;min-height:0}.fr .st{flex:none;background:#000}.fr .nt{position:absolute;left:50%;top:11px;width:112px;height:30px;margin-left:-56px;border-radius:15px;background:#161616;z-index:9}
+.fr .ub{flex:none;background:#2a2a2c;color:#ddd;font:13px/36px system-ui;text-align:center}.fr .ub span{display:block;margin:8px 24px;background:#3c3c3f;border-radius:10px}.fr .ub.bot{padding-bottom:26px}.fr .ub.top span{border-radius:18px}
+.fr .kb{flex:none;background:#2a2a2c;padding:8px 4px 10px}.fr .kb p{display:flex;justify-content:center;gap:5px;margin:0 0 10px}.fr .kb i{flex:0 1 32px;height:42px;border-radius:5px;background:#59595c;color:#fff;font:normal 20px/42px system-ui;text-align:center}.fr .kb .sp{flex-basis:190px}
+.fr.typing .ub.bot{padding-bottom:0}

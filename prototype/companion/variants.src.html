@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LilyTV companion: three layouts</title>
+<style>@@CSS@@
+body{margin:0;font-family:Atk,system-ui,sans-serif}
+.tabs{display:flex;gap:8px;margin:0 0 16px}.tabs button{font:500 15px/20px Atk,system-ui;flex:1;min-height:48px;padding:6px 8px;border:1px solid var(--border,#888);border-radius:8px;background:none;color:var(--foreground,inherit);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--foreground,#111);color:var(--background,#fff)}.tabs button:focus-visible{outline:3px solid var(--ring,#36f);outline-offset:2px}
+.all{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.all>div{position:relative;overflow:hidden}.all>div>p{margin:8px 0 0;font-size:14px;line-height:20px;text-align:center}
+.sc{transform-origin:0 0;padding:8px;width:406px;box-sizing:border-box}.one{display:flex;justify-content:center;margin-top:8px}.one .sc{flex:none}
+h2{font:500 17px/24px Atk,system-ui;margin:28px 0 12px}</style></head><body>
+<div class="all" id="all"></div><h2>Try one</h2><div class="tabs" id="t"></div><div class="one" id="one"></div>
+<script>@@JS@@
+const N={A:"A: picture of the TV",B:"B: short menu",C:"C: one list"},$=i=>document.getElementById(i);let P1=[];
+for(const v in N){const d=document.createElement("div");d.innerHTML=`<div class="sc" inert><div></div></div><p>${N[v]}</p>`;$("all").append(d);Frame(d.querySelector(".sc>div"),{v,still:1});P1.push(d)}
+const pick=v=>{$("t").innerHTML=Object.keys(N).map(k=>`<button aria-pressed="${k==v}" data-v="${k}">${k}</button>`).join("");$("one").innerHTML='<div class="sc"><div></div></div>';Frame($("one").querySelector(".sc>div"),{v});fit()};
+const fit=()=>{for(const d of P1){const s=d.clientWidth/406,e=d.firstChild;e.style.transform=`scale(${s})`;e.style.height="860px";e.style.marginBottom=860*(s-1)+"px"}const o=$("one"),s=Math.min(1,o.clientWidth/406),e=o.firstChild;if(e){e.style.transform=`scale(${s})`;e.style.height="860px";e.style.marginBottom=860*(s-1)+"px";o.style.justifyContent=s<1?"flex-start":"center"}};
+$("t").onclick=e=>{const b=e.target.closest("button");if(b)pick(b.dataset.v)};pick("A");addEventListener("resize",fit);
+</script></body></html>

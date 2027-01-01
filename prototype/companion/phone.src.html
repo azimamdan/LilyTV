@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000"><title>LilyTV</title>
+<!-- PROTOTYPE, throwaway. The companion at full screen. #v=A&scr=main&... -->
+<style>@@CSS@@
+html,body{margin:0;background:#000;height:100%;overflow:hidden}#a{height:100dvh;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}</style></head><body><div id="a"></div><script>@@JS@@
+const h=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));if(h.size)document.documentElement.style.fontSize=h.size+"%";
+const M=mkM();if(h.home)M.home=APPS.slice(0,+h.home).map(a=>a.n);if(h.home==="0")M.home=[];if(h.nuvio=="0")M.nuvio=false;if(h.net=="0")M.net=false;if(h.upd)M.upd=true;if(h.perm)M.cwPerm=true;
+const ua=/Android/.test(navigator.userAgent)?"Android":"iPhone";
+window.ph=Phone(document.getElementById("a"),{os:ua,...h,M,ask:()=>setTimeout(()=>ph.go("done",1),2500)});
+if(window.visualViewport&&/iPhone/.test(navigator.userAgent))visualViewport.addEventListener("resize",()=>{ph.el.style.height=visualViewport.height+"px";scrollTo(0,0)});
+</script></body></html>
