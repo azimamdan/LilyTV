@@ -93,7 +93,7 @@ fun TitleRow(control: HomeControl, pictures: Pictures) {
         horizontalArrangement = Arrangement.spacedBy(TILE_DISTANCE - TILE_WIDTH),
     ) {
         titles.forEachIndexed { index, title ->
-            key(title.key) { TitleTile(title, detailOf(title, severalApps), index, control, title.wide?.let { pictures[it].image }, measurer) }
+            key(title.key) { TitleTile(title, detailOf(title, severalApps), index, control, pictures, measurer) }
         }
     }
 }
@@ -118,11 +118,12 @@ private fun TitleTile(
     detail: String,
     index: Int,
     control: HomeControl,
-    picture: ImageBitmap?,
+    pictures: Pictures,
     measurer: TextMeasurer,
 ) {
     val lit by isLit(control, RowKind.Titles, index)
     val focus = focusProgress(lit)
+    val picture = title.wide?.let { pictures[it].image }
     Column(
         Modifier
             .width(TILE_WIDTH)
