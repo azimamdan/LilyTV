@@ -26,7 +26,7 @@ data class Home(val titles: List<Title>, val apps: List<App>)
  * All parts of LilyTV without a screen. There is one for the process. Background threads only read, and the main
  * thread changes what the screen shows. A change from another thread can arrive during a draw and get lost.
  */
-class Lily private constructor(context: Context) {
+class Lily internal constructor(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val screen = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val saves = Dispatchers.IO.limitedParallelism(1)

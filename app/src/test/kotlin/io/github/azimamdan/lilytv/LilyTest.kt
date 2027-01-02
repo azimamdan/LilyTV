@@ -32,7 +32,8 @@ class LilyTest {
         }
         val threads = ConcurrentLinkedQueue<Thread>()
         val observer = Snapshot.registerGlobalWriteObserver { val _ = threads.add(Thread.currentThread()) }
-        val lily = Lily.of(context)
+        // Not the one of the process: another test can have made it, with an Android that is gone.
+        val lily = Lily(context)
         lily.refresh()
         waitUntil { lily.home?.apps?.singleOrNull()?.let { lily.pictures[it.icon].isAbsent } == true }
         observer.dispose()
