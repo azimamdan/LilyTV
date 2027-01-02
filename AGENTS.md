@@ -24,6 +24,7 @@ Run `./gradlew verify` before calling work done, and report what it printed. It 
 
 - Java 17 and the Android SDK are necessary. `local.properties` or `ANDROID_HOME` gives the SDK.
 - After a wanted change of the look, run `./gradlew recordRoborazziDebug`, look at the new images in `app/src/test/screenshots/`, and commit them.
+- `debloat/` is the debloat tool, separate from the app. Run `python3 -m unittest discover -s debloat/tests` after a change there; it needs only Python 3.10 or newer. GitHub runs it on Windows, Mac and Linux. `debloat/release.sh` makes the release file and leaves `home.py` out until build step 5.
 - `tools/tv-check.sh` installs LilyTV Test on a TV and measures it. "Production safety" applies to it.
 
 ## Production safety

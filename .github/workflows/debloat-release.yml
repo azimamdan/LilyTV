@@ -1,0 +1,32 @@
+name: debloat-release
+
+# Builds and attests the file of a release. The owner approves the release, so this does not publish it.
+on:
+  push:
+    tags: ["debloat-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s debloat/tests
+      - name: Make the file, without the home commands
+        run: debloat/release.sh "${GITHUB_REF_NAME#debloat-v}"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: lilytv-debloat-*.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: lilytv-debloat-*.zip

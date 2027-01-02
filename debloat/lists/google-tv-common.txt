@@ -1,0 +1,20 @@
+# Common list for Google TV. We have not tested this TV.
+# Everything is turned off, not uninstalled. No app data is deleted.
+# Some packages have two names. The tool uses only the names that are on the TV.
+# A line that starts with "# com." is a choice: it stays on until you remove the "#".
+
+# Group 1: feedback and ads
+com.google.android.feedback                          # sends crash reports and feedback to Google
+com.android.tv.feedbackconsent                       # asks for permission to send TV feedback
+com.android.adservices.api                           # Android functions that help apps select ads
+com.google.android.adservices.api                    # the same, other name
+com.android.ondevicepersonalization.services         # personalises content and ads on the device
+com.google.android.ondevicepersonalization.services  # the same, other name
+com.android.federatedcompute.services                # learns from your use, on the device
+com.google.android.federatedcompute                  # the same, other name
+
+# Group 2: extras, your choice
+# com.google.android.partnersetup                    # tells Google which partner supplied the device
+# com.google.android.play.games                      # Play Games app
+# com.google.android.videos                          # old Google film app
+# com.google.android.youtube.tvmusic                 # YouTube Music
