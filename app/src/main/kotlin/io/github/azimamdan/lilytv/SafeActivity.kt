@@ -1,5 +1,6 @@
 package io.github.azimamdan.lilytv
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
@@ -35,6 +36,8 @@ class SafeActivity : Activity() {
         showStart()
     }
 
+    // The manifest turns off the back gesture for this screen, so Back is a key on each Android version.
+    @SuppressLint("GestureBackNavigation")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_UP) showStart()

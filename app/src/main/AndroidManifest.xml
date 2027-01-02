@@ -61,12 +61,14 @@
             android:enableOnBackInvokedCallback="false"
             android:exported="false"
             android:launchMode="singleTask"
-            android:process=":safe" />
+            android:process=":safe"
+            tools:ignore="UnusedAttribute" />
 
         <!-- Library code that runs before the entry point. A fault there would also stop the safe screen. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
+            tools:ignore="MissingClass"
             tools:node="remove" />
     </application>
 </manifest>
