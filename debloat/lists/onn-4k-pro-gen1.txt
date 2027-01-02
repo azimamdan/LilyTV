@@ -1,0 +1,27 @@
+# onn. 4K Pro, first generation (2024): brand onn, code SNA, chip S905X4, Android 14
+# Everything is turned off, not uninstalled. No app data is deleted.
+# A line that starts with "# com." is a choice: it stays on until you remove the "#".
+# Keep a line on: put a "#" in front of it.
+# Not in this list on purpose: launcherx and setupwraith (stock home screen),
+# com.onn.updatenotification (sources disagree: update reminder or system updater).
+
+# Group 1: feedback and ads
+com.google.android.feedback                   # sends crash reports and feedback to Google
+com.android.tv.feedbackconsent                # asks for permission to send TV feedback
+com.android.adservices.api                    # Android functions that help apps select ads
+com.android.ondevicepersonalization.services  # personalises content and ads on the device
+com.android.federatedcompute.services         # learns from your use, on the device
+com.google.android.partnersetup               # tells Google which partner supplied the device
+
+# Group 2: preinstalled extras
+com.google.android.play.games                 # Play Games app
+# com.google.android.youtube.tvmusic          # YouTube Music
+# com.netflix.ninja                           # Netflix, and its remote button. Use with the next line
+# com.netflix.tokenmanager                    # sign-in helper for Netflix
+# com.google.android.youtube.tv               # YouTube. Cast from the YouTube phone app also uses it
+# com.google.android.syncadapters.calendar    # copies your Google calendar to the TV
+
+# Group 3: system extras
+# com.google.android.apps.tv.dreamx           # Google screensaver and its photos. First select a different screensaver
+# com.google.android.marvin.talkback          # screen reader. Keep it if a blind person uses the TV
+# com.android.printspooler                    # printing. A menu in Settings can stop

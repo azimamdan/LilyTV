@@ -54,3 +54,7 @@ skills-lock.json
 # The owner's private skills, installed locally
 /.claude/skills/orchestrate/
 /.claude/skills/bootstrap/
+
+# Python and the file of a debloat release
+__pycache__/
+/lilytv-debloat-*.zip
