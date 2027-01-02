@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -50,6 +51,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -73,6 +75,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private val SAFE_SIDE = 48.dp
@@ -180,6 +183,8 @@ private fun HomeRow(name: String, index: Int, shown: Int, count: Int, content: @
             .fillMaxSize()
             .graphicsLayer {
                 alpha = appearance.value
+                // The default fades through full-screen buffers, which cost 16 MB on the TV.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
                 val from = if (index == 0) -24.dp else 24.dp
                 translationY = if (visible) (1 - appearance.value) * from.toPx() else 0f
             },
@@ -206,13 +211,8 @@ private val noFocusScroll = object : BringIntoViewSpec {
 
 @Composable
 private fun TitleRow(titles: List<Title>, focus: RowFocus, list: LazyListState, pictures: Pictures, grey: Boolean) {
-    LaunchedEffect(focus.position) {
-        val stride = list.layoutInfo.visibleItemsInfo.first().size + list.layoutInfo.mainAxisItemSpacing.toFloat()
-        val viewport = with(list.layoutInfo) { viewportSize.width - beforeContentPadding - afterContentPadding }
-        val current = list.firstVisibleItemIndex * stride + list.firstVisibleItemScrollOffset
-        val itemSize = stride - list.layoutInfo.mainAxisItemSpacing
-        val target = scrollToShow(focus.position, current, itemSize, stride, viewport.toFloat())
-        if (target != current) list.animateScrollBy(target - current, tween(160, easing = EaseOut))
+    LaunchedEffect(focus, list) {
+        snapshotFlow { focus.position }.collectLatest { list.scrollTo(it) }
     }
     CompositionLocalProvider(LocalBringIntoViewSpec provides noFocusScroll) {
         LazyRow(
@@ -222,21 +222,32 @@ private fun TitleRow(titles: List<Title>, focus: RowFocus, list: LazyListState, 
             horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
         ) {
             itemsIndexed(titles, key = { _, title -> title.name }) { index, title ->
-                TitleTile(title, pictures, grey, Modifier.focusItem(focus, index))
+                TitleTile(title, focus, index, pictures, grey)
             }
         }
     }
 }
 
+private suspend fun LazyListState.scrollTo(index: Int) {
+    val gap = layoutInfo.mainAxisItemSpacing.toFloat()
+    val itemSize = layoutInfo.visibleItemsInfo.first().size.toFloat()
+    val stride = itemSize + gap
+    val viewport = with(layoutInfo) { viewportSize.width - beforeContentPadding - afterContentPadding }
+    val current = firstVisibleItemIndex * stride + firstVisibleItemScrollOffset
+    val target = scrollToShow(index, current, itemSize, stride, viewport.toFloat())
+    if (target != current) animateScrollBy(target - current, tween(160, easing = EaseOut))
+}
+
 @Composable
-private fun TitleTile(title: Title, pictures: Pictures, grey: Boolean, modifier: Modifier) {
+private fun TitleTile(title: Title, row: RowFocus, index: Int, pictures: Pictures, grey: Boolean) {
     var focused by remember { mutableStateOf(false) }
     val focus = focusProgress(focused)
     LaunchedEffect(title.picture) { title.picture?.let { pictures.load(it) } }
     val picture = pictures[title.picture]
 
     Column(
-        modifier
+        Modifier
+            .focusItem(row, index)
             .width(TILE_WIDTH)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
@@ -275,8 +286,13 @@ private fun AppRow(apps: List<App>, focus: RowFocus, pictures: Pictures, grey: B
         Modifier.offset(SAFE_SIDE, 398.dp),
         horizontalArrangement = Arrangement.spacedBy(APP_DISTANCE - APP_SIZE),
     ) {
-        apps.forEachIndexed { index, app -> AppCircle(app, pictures, grey, Modifier.focusItem(focus, index)) }
+        apps.forEachIndexed { index, app -> AppCircle(app, focus, index, pictures, grey) }
     }
+    AppName(apps, focus)
+}
+
+@Composable
+private fun AppName(apps: List<App>, focus: RowFocus) {
     FocusName(
         apps[focus.position].name,
         Type.label,
@@ -294,14 +310,15 @@ private fun AppRow(apps: List<App>, focus: RowFocus, pictures: Pictures, grey: B
 }
 
 @Composable
-private fun AppCircle(app: App, pictures: Pictures, grey: Boolean, modifier: Modifier) {
+private fun AppCircle(app: App, row: RowFocus, index: Int, pictures: Pictures, grey: Boolean) {
     var focused by remember { mutableStateOf(false) }
     val focus = focusProgress(focused)
     LaunchedEffect(app.icon) { pictures.load(app.icon) }
     val icon = pictures[app.icon]
 
     Spacer(
-        modifier
+        Modifier
+            .focusItem(row, index)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .semantics { contentDescription = app.name }

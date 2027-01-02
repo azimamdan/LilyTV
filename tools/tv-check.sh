@@ -31,7 +31,7 @@ install() {
     # Android 12 and later use folder 0, Android 10 and 11 use folder 1.
     cp "$out/baselineProfiles/0/app-release-unsigned.dm" "$work/app.dm"
     echo "APK: $(stat -c %s "$work/app.apk") bytes"
-    "$sdk/platform-tools/adb" install-multiple -r "$work/app.apk" "$work/app.dm"
+    "$sdk/platform-tools/adb" install-multiple --no-incremental -r "$work/app.apk" "$work/app.dm"
     compile_state
 }
 
@@ -59,10 +59,14 @@ pss() {
     tv dumpsys meminfo "$1" | awk '/TOTAL PSS:/ { sum += $3 } END { printf "%.1f\n", sum / 1024 }'
 }
 
+# One movement through both rows loads all pictures and the drawing buffers.
 memory() {
     local readings
+    tv am force-stop $app
     open_app > /dev/null
-    sleep 10
+    sleep 5
+    move 1
+    sleep 5
     readings=$(for _ in 1 2 3 4 5; do pss $app; sleep 2; done)
     echo "Memory LilyTV Test, grey=$grey:" $readings "MB, median $(median <<< "$readings")"
     tv input keyevent HOME
@@ -71,14 +75,18 @@ memory() {
     echo "Memory Projectivy:" $readings "MB, median $(median <<< "$readings")"
 }
 
+# Right and left through the titles, down, right and left through the apps, up. $1 is the number of rounds.
+move() {
+    tv "press() { n=\$2; while [ \$n -gt 0 ]; do cmd input keyevent \$1; sleep 0.15; n=\$((n - 1)); done; }
+        for i in \$(seq $1); do press 22 9; press 21 9; press 20 1; press 22 11; press 21 11; press 19 1; done"
+}
+
 frames() {
     tv am force-stop $app
     open_app > /dev/null
     sleep 5
     tv dumpsys gfxinfo $app reset > /dev/null
-    # Right and left through the titles, down, right and left through the apps, up. Three times.
-    tv 'press() { n=$2; while [ $n -gt 0 ]; do cmd input keyevent $1; sleep 0.15; n=$((n - 1)); done; }
-        for i in 1 2 3; do press 22 9; press 21 9; press 20 1; press 22 11; press 21 11; press 19 1; done'
+    move 3
     echo "Frames, grey=$grey:"
     tv dumpsys gfxinfo $app | grep -E 'Total frames|Janky frames|percentile|Number ' | grep -v gpu
 }
