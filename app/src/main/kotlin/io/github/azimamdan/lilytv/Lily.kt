@@ -6,7 +6,6 @@ import android.database.ContentObserver
 import android.media.tv.TvContract
 import android.os.UserHandle
 import android.util.Log
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,59 +17,71 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the rows of the home screen show. */
 data class Home(val titles: List<Title>, val apps: List<App>)
 
-/** All parts of LilyTV without a screen. There is one for the process. */
+/**
+ * All parts of LilyTV without a screen. There is one for the process. Background threads only read, and the main
+ * thread changes what the screen shows. A change from another thread can arrive during a draw and get lost.
+ */
 class Lily private constructor(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val screen = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val saves = Dispatchers.IO.limitedParallelism(1)
+    private val pictureReads = Dispatchers.IO.limitedParallelism(2)
     private val apps = InstalledApps(context)
     private val watchNext = WatchNext(context, apps)
     private val store = StateStore(File(context.filesDir, "state"), BuildConfig.VERSION_CODE) { save ->
         scope.launch(saves) { save() }
     }
     private val loader = PictureLoader(context, apps)
-    val pictures = Pictures(CoroutineScope(scope.coroutineContext + Dispatchers.IO.limitedParallelism(2)), loader::load)
+    val pictures = Pictures(screen) { withContext(pictureReads) { loader.load(it) } }
 
-    private var titles by mutableStateOf<List<Title>?>(null)
-    private var homeApps by mutableStateOf<List<App>?>(null)
+    private var titles: List<Title>? = null
+    private var homeApps: List<App>? = null
     private val commands = Commands(store, apps, AndroidOpener(context, apps)) { titles.orEmpty() }
 
     /** Null until the first read of the apps and the titles. */
-    val home: Home? by derivedStateOf {
-        val titles = titles ?: return@derivedStateOf null
-        val apps = homeApps?.associateBy { it.id } ?: return@derivedStateOf null
-        Home(continueWatching(titles, store.state.hidden), store.state.homeRow.orEmpty().mapNotNull(apps::get))
-    }
+    var home by mutableStateOf<Home?>(null)
+        private set
 
     private val readTitles = repeated {
         val new = watchNext.read()
-        titles = new ?: titles.orEmpty()
-        keepPictures()
-        if (new != null) home?.let { loader.deleteOthers(it.titles) }
+        val shown = withContext(Dispatchers.Main) {
+            titles = new ?: titles.orEmpty()
+            show()
+        }
+        if (new != null && shown != null) loader.deleteOthers(shown.titles)
     }
     private val readApps = repeated {
         commands.run(Command.TakeDefaultApps)
         commands.run(Command.ForgetUninstalledApps)
-        homeApps = store.state.homeRow.orEmpty().mapNotNull(apps::find)
-        keepPictures()
+        val new = store.state.homeRow.orEmpty().mapNotNull(apps::find)
+        withContext(Dispatchers.Main) {
+            homeApps = new
+            show()
+        }
     }
 
     init {
         watchTitles(context)
         watchApps(context)
-        scope.launch {
+        screen.launch {
             // A slow "Watch Next" list must not stop the apps. Its titles come later.
             delay(TITLES_WAIT)
-            if (titles == null) titles = emptyList()
+            if (titles == null) {
+                titles = emptyList()
+                show()
+            }
         }
     }
 
+    /** Call it on the main thread. */
     fun run(command: Command): Result = commands.run(command).also {
+        show()
         if (command is Command.AddToHome) readApps.trySend(Unit)
-        if (command is Command.HideTitle) scope.launch { keepPictures() }
     }
 
     /** Reads all again. The old rows stay until the new data is here. */
@@ -79,13 +90,18 @@ class Lily private constructor(context: Context) {
         readApps.trySend(Unit)
     }
 
-    private fun keepPictures() {
-        val home = home ?: return
-        pictures.keep(home.titles.mapNotNull { it.wide } + home.apps.map { it.icon })
+    private fun show(): Home? {
+        val titles = titles ?: return null
+        val apps = homeApps?.associateBy { it.id } ?: return null
+        val state = store.state
+        return Home(continueWatching(titles, state.hidden), state.homeRow.orEmpty().mapNotNull(apps::get)).also {
+            home = it
+            pictures.keep(it.titles.mapNotNull { title -> title.wide } + it.apps.map { app -> app.icon })
+        }
     }
 
     /** One read at a time. Requests during a read give one more read. */
-    private fun repeated(read: () -> Unit): Channel<Unit> = Channel<Unit>(Channel.CONFLATED).also { requests ->
+    private fun repeated(read: suspend () -> Unit): Channel<Unit> = Channel<Unit>(Channel.CONFLATED).also { requests ->
         scope.launch { for (request in requests) read() }
     }
 

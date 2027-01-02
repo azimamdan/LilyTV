@@ -41,10 +41,10 @@ compile_state() {
     tv dumpsys package dexopt | grep -A4 "\[$app\]" | grep -oE '\[?(status|reason)=[^] ]+' || echo "no compile state"
 }
 
-# Android writes no "Fully drawn" line when the item was ready before the first frame. Then both times are equal.
+# A start without the report "Fully drawn" is a fault: the rows did not come.
 start() {
-    local first=() ready=() since time line
-    for _ in $(seq 10); do
+    local first=() ready=() missing=0 since time line i
+    for i in $(seq 10); do
         stop_app
         sleep 2
         since=$(tv date +%s.000)
@@ -52,11 +52,13 @@ start() {
         sleep 1
         line=$(tv logcat -d -b main -T "$since" -s ActivityTaskManager | grep "Fully drawn $app" | tail -1 || true)
         first+=("$time")
-        ready+=("$(sed -E 's/.*\+(([0-9]+)s)?([0-9]+)ms.*/\2 \3/' <<< "${line:-+${time}ms}" |
+        [[ $line ]] || { echo "Start $i: the rows did not come" >&2; missing=$((missing + 1)); continue; }
+        ready+=("$(sed -E 's/.*\+(([0-9]+)s)?([0-9]+)ms.*/\2 \3/' <<< "$line" |
             awk '{ print NF == 2 ? $1 * 1000 + $2 : $1 }')")
     done
     echo "Start, first frame: ${first[*]} ms, median $(printf '%s\n' "${first[@]}" | median)"
     echo "Start, item in focus: ${ready[*]} ms, median $(printf '%s\n' "${ready[@]}" | median)"
+    echo "Starts without rows: $missing"
 }
 
 # All processes of one app, in MB.

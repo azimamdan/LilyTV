@@ -44,15 +44,13 @@ class PicturePlace {
     var isLoading = false
 }
 
-/** The pictures of the home screen. [load] gives null for a picture that it cannot get. */
+/** The pictures of the home screen, for the main thread. [load] gives null for a picture that it cannot get. */
 class Pictures(private val scope: CoroutineScope, private val load: suspend (Picture) -> ImageBitmap?) {
     private val places = mutableMapOf<Picture, PicturePlace>()
 
-    @Synchronized
     operator fun get(picture: Picture): PicturePlace = places.getOrPut(picture) { PicturePlace() }
 
     /** Loads what is not here, tries again what failed, and drops all other pictures. */
-    @Synchronized
     fun keep(pictures: List<Picture>) {
         places.keys.retainAll(pictures.toSet())
         for (picture in pictures) {

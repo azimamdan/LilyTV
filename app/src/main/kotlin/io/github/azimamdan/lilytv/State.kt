@@ -1,8 +1,5 @@
 package io.github.azimamdan.lilytv
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,7 +25,8 @@ class StateStore(private val folder: File, private val version: Int, private val
     private val file = File(folder, "state.json")
     private val settingsCopy = File(folder, "state-copy.json")
 
-    var state by mutableStateOf(load())
+    @Volatile
+    var state = load()
         private set
 
     /** Changes the state one step. A [step] that returns the same data is not a change. */
