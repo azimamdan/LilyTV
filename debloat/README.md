@@ -69,6 +69,13 @@ The lists are in the folder `lists`. Open the list that `show` names in a text e
 
 Read the note at the end of the line first. You cannot add other apps: the tool refuses each name that is not in its own list. It also keeps an app on that the TV uses now, for example the keyboard or the screensaver.
 
+On the onn. 4K Pro, these two choices have an effect that is easy to miss:
+
+- Without the Google screensaver (`com.google.android.apps.tv.dreamx`), the screensaver menu in Settings goes away. The screensaver that you selected before stays selected.
+- Without YouTube (`com.google.android.youtube.tv`), the YouTube app on your phone can possibly not cast to the TV. Other apps can.
+
+An update from the Play Store can turn an app on again. Use `check` to see it.
+
 ## Keep the saved state
 
 The saved state is in the folder `.lilytv-debloat` in your user folder. It has no serial number and no address, and the tool sends it nowhere. Do not delete it: `restore` uses it.
