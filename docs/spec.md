@@ -84,7 +84,7 @@ One Python script (3.10 or newer) for Windows, Mac and Linux. It uses the `adb` 
 **`full-home`**
 
 1. Check that LilyTV is installed and was opened, that a different launcher is installed or the stock launcher can come back, and that no other app's accessibility service catches Home. Projectivy has such a service: the person turns it off first.
-2. Show the plan and ask for a typed "yes".
+2. Show the plan and ask for a typed "yes". The plan says that the settings button of the remote can stop, because on the TV it opens a panel that is part of `launcherx`. Without this button, recovery step 2 is not available.
 3. Turn off `setupwraith`, then `launcherx`. Skip what is already off.
 4. Give LilyTV the home role, read back which app Android opens for Home, and ask the person to press Home.
 5. If a step fails, put back the part that is done.
@@ -171,7 +171,7 @@ Each has a "no" that leaves LilyTV complete. Internet, `REQUEST_DELETE_PACKAGES`
 | "Continue watching" | The row stays and uses saved images |
 | Updates | State "Could not check". The next try is one day later, or "Check now" |
 | Clock | If the time of the TV is earlier than the date when this LilyTV was built, the time is wrong for certain. Then the greeting, the clock and the date do not show until the time is correct. A smaller error is not visible to LilyTV |
-| Way back | The safe screen and the settings button of the remote operate. Voice and ADB do not |
+| Way back | The safe screen operates, and the settings button of the remote if it opens settings on that TV. Voice and ADB do not |
 | Companion, internet absent but Wi-Fi on | All pages operate. "Films" says "The TV has no internet" |
 | Companion, TV in no network | Phones cannot connect. "Add a phone" says so and opens Android settings |
 
@@ -186,12 +186,12 @@ Each has a "no" that leaves LilyTV complete. Internet, `REQUEST_DELETE_PACKAGES`
 | Recovery step | Needs |
 |---|---|
 | 1. Safe screen | The remote |
-| 2. Settings button of the remote, then Apps: open another launcher or uninstall LilyTV | The remote. On the TV, this button must be repaired first (build step 0) |
+| 2. Settings button of the remote, then Apps: open another launcher or uninstall LilyTV | The remote, and a settings button that operates with the stock launcher off. On the TV, a button remapper app gives this (build step 0). On other TVs the button probably does nothing at level 3: use step 3 |
 | 3. Hold the microphone button and say "Open Settings" | The remote and a network |
 | 4. Disconnect and connect the power, then step 2 or 3 | The remote |
 | 5. `restore-home` of the debloat tool | A computer, a network, and debugging that was on before the failure |
 
-The page "If LilyTV stops working" in Settings explains steps 1 to 4 and gives the address of the project page, which explains step 5.
+The page "If LilyTV stops working" in Settings explains steps 1 to 4, says that the settings button can do nothing when the stock launcher is off, and gives the address of the project page, which explains step 5.
 
 ## 7. Updates and releases
 
@@ -273,7 +273,7 @@ Median of 10 for time, of 5 for memory, with a release build that `dumpsys packa
 | T15 Home button service | 5 | With the stock launcher on for the test, Home opens LilyTV, also after a restart. The same after an install from a file, where Android can block the service. If it fails, the release notes say "experimental" and version 1 continues | A, P |
 | T16 Home role | 5 | 50 Home presses from five different apps, 10 restarts and 10 standbys, one of them for a night: each one ends at LilyTV | A, P |
 | T17 Safe screen | 5 | It opens after three failed starts, also after a restart. All buttons show inside the safe area and operate | P |
-| T18 Recovery steps | 5 | Each step in section 6 brings back another launcher or Android settings. Step 5 also operates with LilyTV stopped | A, P |
+| T18 Recovery steps | 5 | Each step in section 6 brings back another launcher or Android settings. Step 5 also operates with LilyTV stopped. Steps 1, 3, 4 and 5 are also enough when the button remapper app is off for the test | A, P |
 | T19 Other functions | 5 | Play Store, one voice question, the phone remote, the volume buttons, and one Cast that plays to the end, from an app other than YouTube. Cast from the YouTube phone app is not required on the TV | P |
 | T20 Update | 6 | LilyTV Test updates itself in standby as the home app, without a question, keeps the settings, and shows `speed-profile`. Also the second install of the same version | A |
 | T21 Bad update | 6 | After a version that fails, the update part finds and installs the correction. A cut of the power during an install leaves a version that starts | A, P |
@@ -337,3 +337,9 @@ The stock launcher always stays installed.
 ## 12. Not in this specification
 
 User profiles, one row for each Nuvio profile, widgets, weather, remote control and photos from the phone, typing in other apps, use of the companion away from home, debloat from the companion, a full Malay version, posters in 1.1, and guaranteed support for other TVs. Do not build a part of these in advance. The widget area stays empty.
+
+**Button remapper, after version 1.0.** The owner wants LilyTV to do the work of the button remapper app later: a single, double or long press of a remote button opens an app or a settings page, or does an action. It is a separate function with its own ticket. It probably needs an accessibility service that sees each button press, and that is not tested. Until then:
+
+- The remapper app stays on the TV and controls the settings button. A failure of LilyTV thus does not stop this button.
+- The Home button service of version 1 looks only for the Home button.
+- The owner removes the remapper app only after the new function passes a test with a LilyTV that fails on purpose.
