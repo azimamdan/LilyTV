@@ -18,6 +18,8 @@ projectivy=com.spocky.projengmenu
 sdk=${ANDROID_HOME:-$HOME/Android/Sdk}
 tv() { "$sdk/platform-tools/adb" shell "$@"; }
 median() { sort -n | awk '{ v[NR] = $1 } END { print (NR % 2) ? v[(NR + 1) / 2] : (v[NR / 2] + v[NR / 2 + 1]) / 2 }'; }
+# Home first: a start that ends after a few seconds counts as failed, and three of them open the safe screen.
+stop_app() { tv "input keyevent HOME; sleep 1; am force-stop $app"; }
 open_app() { tv am start -W -n $activity; }
 
 install() {
@@ -39,16 +41,19 @@ compile_state() {
     tv dumpsys package dexopt | grep -A4 "\[$app\]" | grep -oE '\[?(status|reason)=[^] ]+' || echo "no compile state"
 }
 
+# Android writes no "Fully drawn" line when the item was ready before the first frame. Then both times are equal.
 start() {
-    local first=() ready=()
+    local first=() ready=() since time line
     for _ in $(seq 10); do
-        tv am force-stop $app
+        stop_app
         sleep 2
-        tv logcat -c
-        first+=("$(open_app | awk '/TotalTime/ { print $2 }')")
+        since=$(tv date +%s.000)
+        time=$(open_app | awk '/TotalTime/ { print $2 }')
         sleep 1
-        ready+=("$(tv logcat -d -s ActivityTaskManager | grep "Fully drawn $app" | tail -1 |
-            sed -E 's/.*\+(([0-9]+)s)?([0-9]+)ms.*/\2 \3/' | awk '{ print NF == 2 ? $1 * 1000 + $2 : $1 }')")
+        line=$(tv logcat -d -b main -T "$since" -s ActivityTaskManager | grep "Fully drawn $app" | tail -1 || true)
+        first+=("$time")
+        ready+=("$(sed -E 's/.*\+(([0-9]+)s)?([0-9]+)ms.*/\2 \3/' <<< "${line:-+${time}ms}" |
+            awk '{ print NF == 2 ? $1 * 1000 + $2 : $1 }')")
     done
     echo "Start, first frame: ${first[*]} ms, median $(printf '%s\n' "${first[@]}" | median)"
     echo "Start, item in focus: ${ready[*]} ms, median $(printf '%s\n' "${ready[@]}" | median)"
@@ -62,7 +67,7 @@ pss() {
 # One movement through both rows loads all pictures and the drawing buffers.
 memory() {
     local readings
-    tv am force-stop $app
+    stop_app
     open_app > /dev/null
     sleep 5
     move 1
@@ -82,7 +87,7 @@ move() {
 }
 
 frames() {
-    tv am force-stop $app
+    stop_app
     open_app > /dev/null
     sleep 5
     tv dumpsys gfxinfo $app reset > /dev/null
