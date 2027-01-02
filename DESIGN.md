@@ -4,7 +4,7 @@ The single source for how LilyTV looks, moves and speaks. Read it before you add
 
 What we build and in which order is in the [specification](docs/spec.md). Reasons and images are in the tickets: [home screen](https://github.com/azimamdan/LilyTV/issues/14), [all apps, settings and first start](https://github.com/azimamdan/LilyTV/issues/20), [Home button and safe screen](https://github.com/azimamdan/LilyTV/issues/12), ["Continue watching"](https://github.com/azimamdan/LilyTV/issues/11), [technology and limits](https://github.com/azimamdan/LilyTV/issues/13), [releases and updates](https://github.com/azimamdan/LilyTV/issues/15), [phone companion](https://github.com/azimamdan/LilyTV/issues/17).
 
-**[untested]** marks what nobody has seen or tried on the TV. On a heading, it covers the full section. The owner checked still images of the home screen on an onn. 4K Pro: its sizes, colours, tiles and text. All other results come from an HTML prototype in Chrome. When a TV test passes, remove the mark.
+**[untested]** marks what nobody has seen or tried on the TV. On a heading, it covers the full section. The owner checked the home screen and its movement on an onn. 4K Pro. Its menu, its message and the safe screen with four buttons operate there. All other results come from an HTML prototype in Chrome. When a TV test passes, remove the mark.
 
 ## Principles
 
@@ -107,9 +107,9 @@ Each screen has exactly one item in focus. The focus always shows two signs or m
 | Button | Rule |
 |---|---|
 | Left, Right, Up, Down | One item for each press. The focus stops at an end and does not go around. The view scrolls only as far as necessary |
-| OK **[untested]** | Does the main action. The result shows immediately |
-| Hold OK **[untested]** | Opens a menu with more actions. Changes to the home row are there. An action that people need often also has a visible way |
-| Back **[untested]** | Closes a menu or dialog. Otherwise it goes one screen up, with the focus on the item that opened it. On the home screen it goes to the start position |
+| OK | Does the main action. The result shows immediately |
+| Hold OK | Opens a menu with more actions. Changes to the home row are there. An action that people need often also has a visible way |
+| Back | Closes a menu or dialog. Otherwise it goes one screen up, with the focus on the item that opened it. On the home screen it goes to the start position |
 | Home **[untested]** | Closes everything and goes to the start position of the home screen |
 
 - **First focus:** the first item, or the safe answer if the action deletes something.
@@ -118,7 +118,7 @@ Each screen has exactly one item in focus. The focus always shows two signs or m
 - If an item in focus disappears, the focus goes to the nearest item.
 - **No trap:** from each item, a person can reach each other item, and Back repeated always ends at the home screen. Test this automatically for each new screen, with each state and with 0, 1 and many items.
 
-## Motion **[untested]**
+## Motion
 
 | Change | Time |
 |---|---|
@@ -211,7 +211,7 @@ Menu on the home screen: "Open", "Move", "Remove from home". Menu in "All apps":
 
 32 dp high, 1 dp `line`, white Body 500 text at the left. Buttons are below each other, 42 dp apart. The label says what occurs: "Enter a name", not "Continue". "Skip" and "Done" are correct where they are exact.
 
-### Menu **[untested]**
+### Menu
 
 Black panel, 200 dp wide, 1 dp white edge, 18 dp beside its item. Options are 30 dp high. The rest of the screen is 72% darker. A menu has two to four options, and the first one is the same action as OK.
 
@@ -239,17 +239,17 @@ From the top: "Set up LilyTV" with one dot for each step (y 27), a symbol in lar
 - "Let LilyTV update itself?" comes after "Pick apps for your home screen", on each TV. The setup thus has three to five steps. Explanation: "Updates install while the TV is in standby. Android will ask you to allow LilyTV to install apps. If you skip this, you can allow it later in Settings." Buttons: "Allow" and "Skip". On Android 10 and 11, the first two sentences are: "LilyTV looks for updates each day. Android asks you before each install, and it will first ask you to allow LilyTV to install apps."
 - After the last step, the home screen opens.
 
-### Message **[untested]**
+### Message
 
 One line on `tile`, at the lower left inside the safe area, for 4 seconds. It never takes the focus. It confirms something that the person cannot see on this screen ("Films is on the home screen"). If the person must know it or answer, use a dialog.
 
-### Safe screen **[untested]**
+### Safe screen
 
 The one screen outside this design system. It uses standard Android Views and the system font, black, with no images, no custom font and no shared drawing code, because it must open when the rest fails. Title 32 sp, text 18 sp, five buttons of 450 × 42 dp with a line, white with black text in focus. Back and Home stay on it. The texts are in the [home screen ticket](https://github.com/azimamdan/LilyTV/issues/14).
 
 The question for "Reset LilyTV" is: "This clears your home row and the LilyTV settings. Your other apps stay as they are." "Open another launcher" does not show if the TV has no other launcher.
 
-The fifth button is "Check for update", directly after "Try again". It starts the separate update part of LilyTV, because the safe screen itself uses no network. The owner saw this screen with four buttons, so check that five fit inside the safe area.
+The fifth button is "Check for update", directly after "Try again". It starts the separate update part of LilyTV, because the safe screen itself uses no network. The owner saw this screen with four buttons, so check that five fit inside the safe area **[untested]**.
 
 ### Updates **[untested]**
 
