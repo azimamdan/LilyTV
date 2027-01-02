@@ -55,3 +55,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## chrisbanes/skills, commit 5a99f9e086b7cbef7d3dc09eed52c8ab48c8f697
+
+The `compose-focus-navigation` skill, copied without changes from https://github.com/chrisbanes/skills/tree/5a99f9e086b7cbef7d3dc09eed52c8ab48c8f697/skills/compose-focus-navigation
+
+Apache License 2.0, Copyright Chris Banes. The full text is in `compose-focus-navigation/LICENSE`. The source has no `NOTICE` file.
