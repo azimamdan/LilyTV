@@ -20,7 +20,11 @@ Whenever a task, or part of one, could be briefed to a subagent, load the `orche
 
 ## Verify
 
-Run the project's `verify` command (lint, types, tests, build) before calling work done, and report what it printed. If there is no `verify` command yet, run the checks that exist and say which are missing.
+Run `./gradlew verify` before calling work done, and report what it printed. It does lint, the logic tests, the screenshot and focus tests, and a release build without the key. GitHub runs the same command on each pull request.
+
+- Java 17 and the Android SDK are necessary. `local.properties` or `ANDROID_HOME` gives the SDK.
+- After a wanted change of the look, run `./gradlew recordRoborazziDebug`, look at the new images in `app/src/test/screenshots/`, and commit them.
+- `tools/tv-check.sh` installs LilyTV Test on a TV and measures it. "Production safety" applies to it.
 
 ## Production safety
 

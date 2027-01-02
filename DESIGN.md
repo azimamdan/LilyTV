@@ -61,7 +61,7 @@ All sizes are in dp and sp on a screen of 960 × 540 dp. The prototypes use 1920
 - Text contrast is 4.5:1 or better on each background. `dim` has 10.6:1 on black and 8.4:1 on `tile`.
 - `line` has only 2.4:1 on black, so it must not be the only sign of a control. The control also has white text.
 - State never depends on colour only. Add a word, a shape or a position.
-- App icons and pictures are grey (no saturation, 82% to 85% brightness) and get their colours in focus. **[untested]** for speed in Compose.
+- App icons and pictures are grey (no saturation, 82% to 85% brightness) and get their colours in focus.
 
 ## Type
 
@@ -102,19 +102,19 @@ Each screen has exactly one item in focus. The focus always shows two signs or m
 - On the home screen, names of apps and circles show only in focus. In "All apps", all names show.
 - A name in focus moves sideways if it would leave the safe area.
 
-## Remote **[untested]** with the real remote
+## Remote
 
 | Button | Rule |
 |---|---|
 | Left, Right, Up, Down | One item for each press. The focus stops at an end and does not go around. The view scrolls only as far as necessary |
-| OK | Does the main action. The result shows immediately |
-| Hold OK | Opens a menu with more actions. Changes to the home row are there. An action that people need often also has a visible way |
-| Back | Closes a menu or dialog. Otherwise it goes one screen up, with the focus on the item that opened it. On the home screen it goes to the start position |
-| Home | Closes everything and goes to the start position of the home screen |
+| OK **[untested]** | Does the main action. The result shows immediately |
+| Hold OK **[untested]** | Opens a menu with more actions. Changes to the home row are there. An action that people need often also has a visible way |
+| Back **[untested]** | Closes a menu or dialog. Otherwise it goes one screen up, with the focus on the item that opened it. On the home screen it goes to the start position |
+| Home **[untested]** | Closes everything and goes to the start position of the home screen |
 
 - **First focus:** the first item, or the safe answer if the action deletes something.
 - **Start position:** the first "Continue watching" title. Without that row, the first app.
-- **Grid:** Up and Down go to the nearest item in the next line, also if that line is shorter. Home rows remember their last position until Back or Home.
+- **Grid [untested]:** Up and Down go to the nearest item in the next line, also if that line is shorter. Home rows remember their last position until Back or Home.
 - If an item in focus disappears, the focus goes to the nearest item.
 - **No trap:** from each item, a person can reach each other item, and Back repeated always ends at the home screen. Test this automatically for each new screen, with each state and with 0, 1 and many items.
 
