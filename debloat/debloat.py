@@ -440,6 +440,8 @@ def connect_again(tv):
 def restart(tv, saved):
     print("\nThe TV restarts. This can take some minutes.")
     before = tv.boot()
+    # Android writes a changed state to the storage 10 seconds later, and a restart before that loses it.
+    wait(15)
     tv.adb.run("-s", tv.serial, "reboot")
     while True:
         for _ in range(60):
@@ -497,9 +499,11 @@ def print_checks(results):
         print(f"  {'good  ' if passed else 'FAILED'}  {name}")
 
 
-def checks_after_restart(tv, baseline):
+def checks_after_restart(tv, saved):
     for _ in range(12):
-        results = script_checks(tv, baseline)
+        results = script_checks(tv, saved.open["baseline"])
+        states = tv.states(saved.turned_off()).values()
+        results["The apps stay off"] = all(state not in ON for state in states)
         if all(results.values()):
             break
         wait(5)
@@ -628,11 +632,11 @@ def apply_group(tv, saved, group, packages):
             print(f"  ON   {package}: Android did not turn it off. It stays as it is.")
     if now["packages"]:
         restart(tv, saved)
-        if not (checks_after_restart(tv, now["baseline"]) and person_checks(tv, group)):
+        if not (checks_after_restart(tv, saved) and person_checks(tv, group)):
             print(f"\nA check failed. The tool restores this group: {group}")
             complete = put_back(tv, saved, now["packages"])
             restart(tv, saved)
-            checks_after_restart(tv, now["baseline"])
+            checks_after_restart(tv, saved)
             if complete:
                 saved.open = None
                 saved.write()

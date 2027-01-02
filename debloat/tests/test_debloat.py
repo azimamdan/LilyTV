@@ -62,6 +62,7 @@ def onn_tv():
         "homes": [f"{PROJECTIVY}/.ui.home.MainActivity", f"{LAUNCHERX}/.home.HomeActivity"],
         "role": PROJECTIVY,
         "boots": 1,
+        "clock": 0,
     }
 
 
@@ -108,8 +109,12 @@ class ToolTest(unittest.TestCase):
                 code = fake_adb.run(self.world, command[2:])
             return subprocess.CompletedProcess(command, code, out.getvalue(), err.getvalue())
 
+        def sleep(seconds):
+            for tv in self.world["tvs"].values():
+                tv["clock"] += seconds
+
         out, err = (io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="") for _ in range(2))
-        with (mock.patch.object(debloat.subprocess, "run", adb), mock.patch.object(debloat, "PACE", 0),
+        with (mock.patch.object(debloat.subprocess, "run", adb), mock.patch.object(debloat.time, "sleep", sleep),
               mock.patch.object(debloat, "ROUNDS", 1000),
               mock.patch.dict(os.environ, env), mock.patch.object(sys, "argv", ["debloat.py", *args]),
               mock.patch.object(sys, "stdin", io.StringIO(text)), redirect_stdout(out), redirect_stderr(err)):
@@ -375,6 +380,12 @@ class FailedCheck(ToolTest):
         self.tv["tv_after_restart"] = {"settings": {**self.tv["settings"], "enabled_accessibility_services": "null"}}
         self.assertEqual(1, self.run_tool("apply", answers=["yes"]))
         self.assertIn("FAILED  Accessibility services", self.out)
+        self.only_group_1_is_back()
+
+    def test_an_app_that_is_on_again_after_the_restart(self):
+        self.tv["after_restart"] = {ADS: {"enabled": 0}}
+        self.assertEqual(1, self.run_tool("apply", answers=["yes"]))
+        self.assertIn("FAILED  The apps stay off", self.out)
         self.only_group_1_is_back()
 
     def test_skip_is_not_a_failure(self):
@@ -658,6 +669,7 @@ class Processes(ToolTest):
     processes = True
 
     def test_apply_and_restore_with_an_adb_program(self):
+        self.tv["saves_at_once"] = True
         before = self.states()
         self.apply_all()
         self.assertEqual(3, self.state(GAMES))

@@ -41,6 +41,9 @@ def set_state(tv, name, new):
         return 255, f"java.lang.IllegalArgumentException: Unknown package: {name}"
     if package["enabled"] in (2, 4) or package.get("stubborn"):
         return 255, "java.lang.SecurityException: Shell cannot change component state"
+    # Android writes the change to the storage 10 seconds later. A restart before that loses it.
+    if not tv.get("saves_at_once"):
+        tv.setdefault("not_written", {}).setdefault(name, [package["enabled"], 0])[1] = tv["clock"] + 10
     package["enabled"] = new
     return 0, f"Package {name} new state"
 
@@ -143,6 +146,9 @@ def run(world, args):
     if args[2:] == ["reboot"]:
         world["log"].append("reboot")
         tv["boots"] += 1
+        for name, (old, written_at) in tv.pop("not_written", {}).items():
+            if tv["clock"] < written_at:
+                tv["packages"][name]["enabled"] = old
         tv["down"] = 2
         tv["packages"].update(tv.pop("after_restart", {}))
         tv.update(tv.pop("tv_after_restart", {}))
