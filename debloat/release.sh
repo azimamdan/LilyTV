@@ -5,7 +5,7 @@ set -euo pipefail
 version=$1
 cd "$(dirname "$0")/.."
 name=lilytv-debloat-$version
-git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD:debloat debloat.py README.md lists
+git archive --format=zip --prefix="$name/" --add-file=LICENSE -o "$name.zip" HEAD:debloat debloat.py README.md lists
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
