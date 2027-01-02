@@ -61,7 +61,7 @@ All sizes are in dp and sp on a screen of 960 × 540 dp. The prototypes use 1920
 - Text contrast is 4.5:1 or better on each background. `dim` has 10.6:1 on black and 8.4:1 on `tile`.
 - `line` has only 2.4:1 on black, so it must not be the only sign of a control. The control also has white text.
 - State never depends on colour only. Add a word, a shape or a position.
-- App icons and pictures are grey (no saturation, 82% to 85% brightness) and get their colours in focus. **[untested]** for speed in Compose.
+- App icons and pictures are grey (no saturation, 82% to 85% brightness) and get their colours in focus.
 
 ## Type
 
