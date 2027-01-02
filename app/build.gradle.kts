@@ -8,6 +8,10 @@ val major = 0
 val minor = 1
 val correction = 0
 
+// The date of the commit, so that two builds of one commit are equal.
+val builtAt: Provider<String> = providers.exec { commandLine("git", "log", "-1", "--format=%ct") }
+    .standardOutput.asText.map { it.trim() }
+
 android {
     namespace = "io.github.azimamdan.lilytv"
     compileSdk {
@@ -21,7 +25,10 @@ android {
         targetSdk = 36
         versionCode = major * 10000 + minor * 100 + correction
         versionName = "$major.$minor.$correction"
+        buildConfigField("long", "BUILT_AT", "${builtAt.get()}L")
     }
+
+    buildFeatures.buildConfig = true
 
     buildTypes {
         release {

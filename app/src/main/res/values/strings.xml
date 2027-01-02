@@ -1,8 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LilyTV Test</string>
+
+    <string name="good_morning">Good morning</string>
+    <string name="good_afternoon">Good afternoon</string>
+    <string name="good_evening">Good evening</string>
+
     <string name="continue_watching">Continue watching</string>
     <string name="apps">Apps</string>
     <string name="film">Film</string>
-    <string name="episode">Season %1$d, episode %2$d</string>
+    <string name="season_episode">Season %1$d, episode %2$d</string>
+    <string name="episode">Episode %1$d</string>
+    <!-- When the titles come from two or more apps. -->
+    <string name="season_episode_app">S%1$d E%2$d · %3$s</string>
+    <string name="episode_app">E%1$d · %2$s</string>
+
+    <string name="menu_continue">Continue</string>
+    <string name="menu_hide">Hide from this row</string>
+    <string name="menu_open">Open</string>
+    <string name="menu_open_app">Open %1$s</string>
+    <string name="menu_move">Move</string>
+    <string name="menu_remove">Remove from home</string>
+    <string name="more_actions">More actions</string>
+
+    <string name="not_installed">%1$s is not on this TV</string>
+    <string name="did_not_open">%1$s did not open</string>
+
+    <string name="safe_title">LilyTV did not start</string>
+    <string name="safe_text">It failed three times in a row. Try again, or use another home screen for now.</string>
+    <string name="try_again">Try again</string>
+    <string name="open_android_settings">Open Android settings</string>
+    <string name="open_another_launcher">Open another launcher</string>
+    <string name="reset">Reset LilyTV</string>
+    <string name="reset_text">This clears your home row and the LilyTV settings. Your other apps stay as they are.</string>
+    <string name="keep_everything">Keep everything</string>
 </resources>

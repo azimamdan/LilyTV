@@ -135,7 +135,7 @@ The limits are in the [technology ticket](https://github.com/azimamdan/LilyTV/is
 
 - No blur, shadow, glow, gradient or continuous animation.
 - Draw the dots again only when they change. The clock changes one time each minute.
-- Load an image at the size of its tile. Keep a list lazy: only visible items exist.
+- Load an image at the size of its tile, with its round edge in the image. Keep a list lazy: only visible items exist. The home rows are the exception: with 12 items at most, all exist, because a tile that appears during a scroll costs a late frame.
 - Animate only position, scale and opacity.
 
 ## Components
@@ -177,7 +177,7 @@ Row name in Body 500, then one 5 dp dot for each row: white for the row on the s
 | Normal | Grey image, title in Label 500, episode in Small |
 | Focus | See Focus |
 | Progress | Bar at the bottom edge: 2.5 dp, white on `track`, with a 2 dp black line above. Only if there is progress |
-| Titles from two or more apps | The app name after the episode, in Small: "S1 E1 · Nuvio". A film shows only the app name |
+| Titles from two or more apps | The app name after the episode, in Small: "S1 E1 · Nuvio". A film shows only the app name. With one app: "Season 1, episode 1" or "Film" |
 | No image, or loading | `tile` colour with the title in 14 / 17 sp |
 
 ### App circle
@@ -185,7 +185,7 @@ Row name in Body 500, then one 5 dp dot for each row: white for the row on the s
 | State | Shows |
 |---|---|
 | Normal | Grey icon, with a 1 dp `line` edge |
-| No usable icon | First letter in dots on `tile` |
+| No usable icon | First letter in dots on `tile`. A letter without a dot pattern uses the font |
 | Move | Dashed ring. Left and Right move it, OK ends, Back cancels |
 | Picked (first start) | White 18 dp badge with its number, name in white |
 
