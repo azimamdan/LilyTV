@@ -35,7 +35,7 @@
 
     <application
         android:allowBackup="false"
-        android:appComponentFactory=".EntryPoint"
+        android:appComponentFactory="io.github.azimamdan.lilytv.EntryPoint"
         android:banner="@drawable/banner"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@drawable/icon"

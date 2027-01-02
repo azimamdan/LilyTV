@@ -73,6 +73,12 @@ class EntryPointTest {
         assertTrue(newProcess().open("SafeActivity") is SafeActivity)
     }
 
+    /** The app ID is not the package of the code, so Android cannot complete a short name. */
+    @Test
+    fun `android finds the entry point`() {
+        assertEquals(EntryPoint::class.java.name, application.applicationInfo.appComponentFactory)
+    }
+
     @Test
     fun `no library code runs before the entry point`() {
         val info = application.packageManager.getPackageInfo(application.packageName, PackageManager.GET_PROVIDERS)
