@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature
         android:name="android.software.leanback"
@@ -8,14 +9,40 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <!-- Pictures of "Continue watching". -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The "Watch Next" list. LilyTV is complete without it. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+        <provider android:authorities="android.media.tv" />
+    </queries>
+
     <application
         android:allowBackup="false"
-        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:appComponentFactory="io.github.azimamdan.lilytv.EntryPoint"
         android:banner="@drawable/banner"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@drawable/icon"
         android:label="@string/app_name"
         android:supportsRtl="false"
-        android:theme="@style/LilyTV">
+        android:theme="@style/LilyTV"
+        tools:replace="android:appComponentFactory">
 
         <activity
             android:name=".HomeActivity"
@@ -27,5 +54,21 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".SafeActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:enableOnBackInvokedCallback="false"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:process=":safe"
+            tools:ignore="UnusedAttribute" />
+
+        <!-- Library code that runs before the entry point. A fault there would also stop the safe screen. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
     </application>
 </manifest>

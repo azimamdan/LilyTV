@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import java.text.Normalizer
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -33,6 +34,32 @@ private val glyphs = mapOf(
     '8' to listOf(".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."),
     '9' to listOf(".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."),
     ':' to listOf(".", ".", "#", ".", "#", ".", "."),
+    'A' to listOf(".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    'B' to listOf("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."),
+    'C' to listOf(".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."),
+    'D' to listOf("####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."),
+    'E' to listOf("#####", "#....", "#....", "####.", "#....", "#....", "#####"),
+    'F' to listOf("#####", "#....", "#....", "####.", "#....", "#....", "#...."),
+    'G' to listOf(".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."),
+    'H' to listOf("#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    'I' to listOf(".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."),
+    'J' to listOf("..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."),
+    'K' to listOf("#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"),
+    'L' to listOf("#....", "#....", "#....", "#....", "#....", "#....", "#####"),
+    'M' to listOf("#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"),
+    'N' to listOf("#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"),
+    'O' to listOf(".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+    'P' to listOf("####.", "#...#", "#...#", "####.", "#....", "#....", "#...."),
+    'Q' to listOf(".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"),
+    'R' to listOf("####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"),
+    'S' to listOf(".####", "#....", "#....", ".###.", "....#", "....#", "####."),
+    'T' to listOf("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
+    'U' to listOf("#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+    'V' to listOf("#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."),
+    'W' to listOf("#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"),
+    'X' to listOf("#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"),
+    'Y' to listOf("#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."),
+    'Z' to listOf("#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"),
 )
 
 fun dotsOf(text: String): Set<Dot> = buildSet {
@@ -45,6 +72,16 @@ fun dotsOf(text: String): Set<Dot> = buildSet {
         left += glyph.first().length + 1
     }
 }
+
+private val accents = Regex("\\p{Mn}+")
+
+/** The first letter or digit of [name] in dots, or null if it has no dot pattern. */
+fun firstLetterDots(name: String): Set<Dot>? = Normalizer.normalize(name, Normalizer.Form.NFD)
+    .replace(accents, "")
+    .firstOrNull(Char::isLetterOrDigit)
+    ?.uppercase()
+    ?.takeIf { it.length == 1 && it[0] in glyphs }
+    ?.let(::dotsOf)
 
 private val hours24 = DateTimeFormatter.ofPattern("HH:mm")
 private val hours12 = DateTimeFormatter.ofPattern("h:mm")
